@@ -8,7 +8,10 @@ pub(super) fn validate(payload: &Payload, backend: &Backend) -> Result<(), Strin
         return Ok(());
     }
     if payload.protocol != Protocol::ChatCompletions
-        || !matches!(backend, Backend::LlamaCpp | Backend::Strata)
+        || !matches!(
+            backend,
+            Backend::LlamaCpp | Backend::Strata | Backend::Polystrata
+        )
     {
         return Err("sampler_options_unqualified".into());
     }

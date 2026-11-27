@@ -1,0 +1,24 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugin": ["{env:RACKAI_OPENCODE_PLUGIN}"],
+  "provider": {
+    "rackai-deep-brain": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "RackAI Deep-Brain",
+      "options": {
+        "baseURL": "{env:RACKAI_DEEP_BRAIN_BASE_URL}",
+        "apiKey": "rackai-scoped",
+        "includeUsage": false
+      },
+      "models": {
+        "ornith-1.5-122b-ud-q3_k_xl": {
+          "name": "Deep-Brain (Ornith 1.5 122B)",
+          "reasoning": true,
+          "tool_call": true,
+          "limit": { "context": 131072, "input": 98304, "output": 32768 }
+        }
+      }
+    }
+  },
+  "model": "rackai-deep-brain/ornith-1.5-122b-ud-q3_k_xl"
+}

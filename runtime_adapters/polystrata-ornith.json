@@ -1,0 +1,40 @@
+{
+  "exe": "/srv/model-selection/runtimes/PolyStrata/terminal/engine-poly/strata-poly",
+  "args": [
+    "--model",
+    "/srv/models/ornith-1.5-122b/UD-Q3_K_XL/Ornith-1.5-122B-UD-Q3_K_XL-00001-of-00003.gguf",
+    "--max-context",
+    "131072",
+    "--expert-profile",
+    "/srv/rack-ai/deployments/idle-runtime/adapters/deep-brain/expert-profile.txt",
+    "--conversation-cache-mib",
+    "auto"
+  ],
+  "cwd": "/srv/model-selection/runtimes/PolyStrata/terminal",
+  "tokenizer": "/srv/model-selection/polystrata-data/packs/ornith122-ud-q3_k_xl/tokenizer",
+  "model_name": "ornith-1.5-122b-ud-q3_k_xl",
+  "display_name": "Ornith 1.5 122B UD-Q3_K_XL",
+  "log": "/srv/rack-ai/deployments/idle-runtime/evidence/deep-brain-20261127/engine.log",
+  "lib_dirs": [
+    "/srv/model-selection/runtimes/PolyStrata/terminal/.venv/lib/python3.14/site-packages/nvidia/cu13/lib"
+  ],
+  "port": 8290,
+  "gpu": [
+    0,
+    2
+  ],
+  "gpus_asked": true,
+  "layer_split": "auto",
+  "host": "127.0.0.1",
+  "args_written": [
+    "--model",
+    "/srv/models/ornith-1.5-122b/UD-Q3_K_XL/Ornith-1.5-122B-UD-Q3_K_XL-00001-of-00003.gguf",
+    "--max-context",
+    "131072",
+    "--expert-profile",
+    "/srv/rack-ai/deployments/idle-runtime/adapters/deep-brain/expert-profile.txt",
+    "--conversation-cache-mib",
+    "auto"
+  ],
+  "gpu_order": "as_given"
+}
