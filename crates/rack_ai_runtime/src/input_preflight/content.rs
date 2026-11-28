@@ -108,7 +108,10 @@ mod tests {
                 {"type": "image_url", "image_url": {"url": "fixture"}}
             ]),
         ] {
-            assert!(!countable(&json!({"role": "user", "content": content}), false));
+            assert!(!countable(
+                &json!({"role": "user", "content": content}),
+                false
+            ));
         }
     }
 
