@@ -156,6 +156,29 @@ class InputPreflightAccounting(unittest.TestCase):
             self.assertEqual(authority_effects(rack), before)
             self.assertEqual(rack.counts("dispatch")[TAG], 0)
 
+    def test_text_part_arrays_are_counted_without_rewriting_or_generation(self):
+        with fixture() as rack:
+            _, member = reserve(rack)
+            body = payload(messages=[
+                dict(role="system", content="Follow the instructions."),
+                dict(role="user", content=[
+                    dict(type="text", text="First part"),
+                    dict(type="text", text="Second part"),
+                ]),
+            ])
+            before = authority_effects(rack)
+            status, result = preflight(rack, member, body)
+            self.assertEqual(status, 200, result)
+            calls = backend_calls(rack)
+            self.assertEqual([call["stage"] for call in calls], ["template", "tokenize"])
+            self.assertEqual(calls[0]["body"], body)
+            expected_prompt = "synthetic-template\n" + json.dumps(
+                body, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            self.assertEqual(calls[1]["body"]["content"], expected_prompt)
+            self.assertEqual(result["input_tokens"], len(expected_prompt.encode("utf-8")))
+            self.assertEqual(authority_effects(rack), before)
+            self.assertEqual(rack.counts("dispatch")[TAG], 0)
+
     def test_exact_input_output_and_total_boundaries_and_default_output_budget(self):
         with fixture() as rack:
             _, member = reserve(rack)
@@ -264,7 +287,9 @@ class InputPreflightFailures(unittest.TestCase):
         with fixture() as rack:
             _, member = reserve(rack)
             bodies = [[], payload(messages=[]), payload(messages="not an array"),
-                payload(messages=[dict(role="user", content=[dict(type="text", text="hello")])]),
+                payload(messages=[dict(role="user", content=[])]),
+                payload(messages=[dict(role="user", content=[dict(type="text", text=42)])]),
+                payload(messages=[dict(role="user", content=[dict(type="audio")])]),
                 payload(messages=[dict(role="user", content=None)]), payload(max_tokens=0),
                 payload(max_completion_tokens=16), payload(model="wrong-model"),
                 payload(chat_template_kwargs={"enable_thinking": "false"}), payload(store=True)]
