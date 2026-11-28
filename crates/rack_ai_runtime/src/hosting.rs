@@ -51,6 +51,9 @@ impl Hosting<'_> {
             });
             return observed;
         }
+        if p.backend == crate::config::Backend::Polystrata {
+            crate::polystrata_ready::verify_gpu_mapping(self.config, p)?;
+        }
         let unit = format!("rack-runtime-{}.service", activation);
         let devices = p
             .resources

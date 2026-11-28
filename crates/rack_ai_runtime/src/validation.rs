@@ -202,8 +202,10 @@ impl ProfileValidation<'_> {
         {
             return Err("comfyui requires pinned media configuration".into());
         }
-        if matches!(p.backend, Backend::LlamaCpp | Backend::Strata)
-            && (p.artifact.is_none() || p.artifact_sha256.as_ref().is_none_or(|h| h.len() != 64))
+        if matches!(
+            p.backend,
+            Backend::LlamaCpp | Backend::Strata | Backend::Polystrata
+        ) && (p.artifact.is_none() || p.artifact_sha256.as_ref().is_none_or(|h| h.len() != 64))
         {
             return Err("llama_cpp requires a pinned artifact".into());
         }

@@ -34,7 +34,10 @@ pub(super) fn validate(payload: &Payload, backend: &Backend) -> Result<(), Strin
         return Ok(());
     };
     if payload.protocol != Protocol::ChatCompletions
-        || !matches!(backend, Backend::LlamaCpp | Backend::Strata)
+        || !matches!(
+            backend,
+            Backend::LlamaCpp | Backend::Strata | Backend::Polystrata
+        )
     {
         return Err("chat_template_kwargs_unqualified".into());
     }
@@ -43,7 +46,9 @@ pub(super) fn validate(payload: &Payload, backend: &Backend) -> Result<(), Strin
     if options.enable_thinking.is_none() && options.reasoning_effort.is_none() {
         return Err("invalid_chat_template_kwargs".into());
     }
-    if *backend == Backend::Strata && options.reasoning_effort.is_some() {
+    if matches!(backend, Backend::Strata | Backend::Polystrata)
+        && options.reasoning_effort.is_some()
+    {
         return Err("chat_template_kwargs_unqualified".into());
     }
     Ok(())

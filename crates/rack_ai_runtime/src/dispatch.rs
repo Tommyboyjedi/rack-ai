@@ -96,13 +96,15 @@ impl Dispatch<'_> {
         };
         let result = match result {
             Err(ref error)
-                if demand.profile.backend == crate::config::Backend::Strata
-                    && !crate::work_payload::is_workspace(&invocation)
+                if matches!(
+                    demand.profile.backend,
+                    crate::config::Backend::Strata | crate::config::Backend::Polystrata
+                ) && !crate::work_payload::is_workspace(&invocation)
                     && matches!(
                         error.as_str(),
                         "backend_transport_uncertain" | "backend_read_uncertain"
                     )
-                    && crate::strata_ready::idle(&self.service.config, &demand)
+                    && crate::stalled_inference::backend_idle(&self.service.config, &demand)
                         .unwrap_or(false) =>
             {
                 Err(crate::stalled_inference::MISSING_RESULT.into())

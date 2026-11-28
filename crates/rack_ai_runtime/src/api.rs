@@ -459,7 +459,10 @@ fn runtime_features(p: &crate::config::Profile) -> Value {
     let mut value = json!({"protocols":p.protocols,
         "streaming":{"supported":p.streaming,"delivery":"buffered_sse"},
         "tools":{"execution":"client_owned"}});
-    if p.backend == crate::config::Backend::Strata {
+    if matches!(
+        p.backend,
+        crate::config::Backend::Strata | crate::config::Backend::Polystrata
+    ) {
         value["structured_output"] = json!({"method":"prompt_and_validate",
             "constrained_decoding":false,"with_tools":false});
     }

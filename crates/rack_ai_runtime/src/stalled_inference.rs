@@ -18,6 +18,7 @@ pub(crate) fn backend_idle(
 ) -> Result<bool, String> {
     match demand.profile.backend {
         Backend::Strata => crate::strata_ready::idle(config, demand),
+        Backend::Polystrata => crate::polystrata_ready::idle(config, demand),
         Backend::Ninfer => (crate::backend::BackendAccess { config }).ninfer_idle(demand),
         _ => Ok(false),
     }
@@ -63,7 +64,10 @@ fn eligible(state: &Document, invocation: &Invocation, demand: &Demand) -> bool 
     invocation.state == InvocationState::Running
         && !crate::work_payload::is_workspace(invocation)
         && invocation.activation.as_ref() == Some(&demand.generation)
-        && matches!(demand.profile.backend, Backend::Strata | Backend::Ninfer)
+        && matches!(
+            demand.profile.backend,
+            Backend::Strata | Backend::Polystrata | Backend::Ninfer
+        )
         && demand.state == DemandState::Ready
         && active(demand)
         && owns(state, demand)
