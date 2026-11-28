@@ -25,9 +25,6 @@ fn countable(message: &Value, native: bool) -> bool {
     if crate::protocol::text_message(message) {
         return true;
     }
-    if !native {
-        return false;
-    }
     let role = message.get("role").and_then(Value::as_str);
     if !matches!(
         role,
@@ -46,7 +43,7 @@ fn countable(message: &Value, native: bool) -> bool {
         .iter()
         .all(|part| match part.get("type").and_then(Value::as_str) {
             Some("text") => part.get("text").is_some_and(Value::is_string),
-            Some("image_url") if role == Some("user") => {
+            Some("image_url") if native && role == Some("user") => {
                 part.get("image_url").is_some_and(image_options)
             }
             _ => false,
