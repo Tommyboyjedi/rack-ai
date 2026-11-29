@@ -66,11 +66,15 @@ def payload(**changes):
 
 
 def preflight(rack, member, body, owner="cb"):
+    return request_json(rack, member["gateway_path"] + "/chat/completions/preflight", body, owner)
+
+
+def request_json(rack, path, body, owner):
     headers = {"Content-Type": "application/json"}
     if owner is not None:
         headers["Authorization"] = "Bearer " + owner
-    request = urllib.request.Request(f"http://{rack.address}" + member["gateway_path"] +
-        "/chat/completions/preflight", data=json.dumps(body).encode(), headers=headers)
+    request = urllib.request.Request(f"http://{rack.address}" + path,
+        data=json.dumps(body).encode(), headers=headers)
     try:
         response = urllib.request.urlopen(request, timeout=8)
     except urllib.error.HTTPError as error:
@@ -274,10 +278,38 @@ class InputPreflightOwnership(unittest.TestCase):
 
 
 class InputPreflightFailures(unittest.TestCase):
+    def test_large_scoped_body_reaches_preflight_and_generation(self):
+        with fixture() as rack:
+            _, member = reserve(rack)
+            rack.controls(TAG, token_count=32)
+            body = payload(messages=[dict(role="user", content="x" * (1024 * 1024 + 4096))])
+            status, result = preflight(rack, member, body)
+            self.assertEqual(status, 200, result)
+            self.assertTrue(result["fits"], result)
+            self.assertEqual(backend_calls(rack)[0]["body"], body)
+            self.assertEqual(rack.counts("dispatch")[TAG], 0)
+            status, result = request_json(rack, member["gateway_path"] + "/chat/completions", body, "cb")
+            self.assertEqual(status, 200, result)
+            self.assertEqual(rack.counts("dispatch")[TAG], 1)
+            requests = Path(str(rack.events) + ".requests").read_text().splitlines()
+            self.assertEqual(json.loads(requests[-1])["messages"], body["messages"])
+
+    def test_large_requests_still_require_scope_and_control_stays_bounded(self):
+        with fixture() as rack:
+            _, member = reserve(rack)
+            body = payload(messages=[dict(role="user", content="x" * (1024 * 1024 + 4096))])
+            status, result = preflight(rack, member, body, owner="invalid-token")
+            self.assertEqual(status, 401, result)
+            status, result = request_json(rack, "/runtime/v1",
+                dict(operation="discover", padding="x" * (1024 * 1024)), "cb")
+            self.assertEqual(status, 413, result)
+            self.assertEqual(backend_calls(rack), [])
+            self.assertEqual(rack.counts("dispatch")[TAG], 0)
+
     def test_http_body_limit_rejects_oversized_input_before_backend_contact(self):
         with fixture() as rack:
             _, member = reserve(rack)
-            body = payload(messages=[dict(role="user", content="x" * (1024 * 1024))])
+            body = payload(messages=[dict(role="user", content="x" * (32 * 1024 * 1024))])
             status, result = preflight(rack, member, body)
             self.assertEqual(status, 413, result)
             self.assertEqual(backend_calls(rack), [])

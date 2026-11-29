@@ -30,7 +30,7 @@ class IngressTests(unittest.TestCase):
         self.assertIn("(chat/completions|responses)", scoped)
         self.assertIn("access_log off;", scoped)
         self.assertIn("limit_except POST", scoped)
-        self.assertIn("client_max_body_size 1m;", scoped)
+        self.assertIn("client_max_body_size 32m;", scoped)
         self.assertIn("proxy_pass http://127.0.0.1:8095$request_uri;", scoped)
 
     def test_privileged_runtime_api_is_not_routed(self):
