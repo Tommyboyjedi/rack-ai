@@ -45,7 +45,10 @@ fn inference_path(path: &str) -> bool {
     else {
         return false;
     };
-    if matches!(path, "chat/completions" | "responses" | "chat/completions/preflight") {
+    if matches!(
+        path,
+        "chat/completions" | "responses" | "chat/completions/preflight"
+    ) {
         return true;
     }
     path.strip_prefix("calls/")
