@@ -18,6 +18,7 @@ use axum::{
     http::{HeaderMap, StatusCode},
     response::IntoResponse,
 };
+pub(crate) use configuration::enforces_combined_context;
 pub(crate) use configuration::validate as validate_profile;
 pub(crate) use report::Report;
 use serde_json::{Value, json};
