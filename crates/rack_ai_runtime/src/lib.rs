@@ -86,6 +86,7 @@ mod service_request;
 mod integrity;
 mod launch_config;
 mod launch_identity;
+mod polystrata_ready;
 mod stalled_inference;
 mod strata_ready;
 

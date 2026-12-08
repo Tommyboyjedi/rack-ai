@@ -49,6 +49,9 @@ impl BackendAccess<'_> {
         if d.profile.backend == Backend::Strata {
             return crate::strata_ready::ready(self.config, d);
         }
+        if d.profile.backend == Backend::Polystrata {
+            return crate::polystrata_ready::ready(self.config, d);
+        }
         let process = d.process.as_ref().ok_or("activation_process_missing")?;
         process::endpoint_owned(process, &d.profile)?;
 

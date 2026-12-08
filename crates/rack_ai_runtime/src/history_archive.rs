@@ -99,7 +99,7 @@ pub fn maintain(root: &Path, s: &mut Document, at: u64) -> Result<MaintenanceRep
         s.data.invocations.remove(&id);
         report.archived_invocations += 1;
     }
-    report.expired_files += expire(root, at)?;
+    report.expired_files += expire(root, at, &ExpiryProtection::from(&*s))?;
     Ok(report)
 }
 
@@ -107,7 +107,7 @@ pub fn maintain(root: &Path, s: &mut Document, at: u64) -> Result<MaintenanceRep
 pub fn pending(root: &Path, s: &Document, at: u64) -> bool {
     !closed_roots(s).is_empty()
         || !active_terminal_invocations(s, at).is_empty()
-        || expired_archive_exists(root, at).unwrap_or(false)
+        || expired_archive_exists(root, at, &ExpiryProtection::from(s)).unwrap_or(false)
 }
 
 #[derive(Clone)]
@@ -129,7 +129,7 @@ enum MaintenancePlanKind {
         invocations: Vec<Invocation>,
         workspace_scopes: BTreeMap<String, crate::workspace_scope::WorkspaceScope>,
     },
-    Expire,
+    Expire(ExpiryProtection),
 }
 
 pub struct PreparedMaintenance {
@@ -207,10 +207,11 @@ pub fn plan_maintenance(
             },
         }));
     }
-    if expired_archive_exists(root, at)? {
+    let expiry = ExpiryProtection::from(s);
+    if expired_archive_exists(root, at, &expiry)? {
         return Ok(Some(MaintenancePlan {
             at,
-            kind: MaintenancePlanKind::Expire,
+            kind: MaintenancePlanKind::Expire(expiry),
         }));
     }
     Ok(None)
@@ -263,7 +264,7 @@ pub fn prepare_maintenance(
                 )?;
                 staged_invocations.insert(archive.invocation_id.clone(), archive);
             }
-            let reservation = closed_reservation_archive_from_snapshot(
+            let mut reservation = closed_reservation_archive_from_snapshot(
                 root,
                 demand,
                 member_ids,
@@ -273,6 +274,27 @@ pub fn prepare_maintenance(
                 &member_set,
                 plan.at,
             )?;
+            for member in members.iter().filter(|member| member.id != demand.id) {
+                let path = reservation_path(root, &demand.owner, &member.id);
+                if let Some(mut history) = read_json::<ReservationArchive>(&path)? {
+                    if history.owner != demand.owner || history.reservation_id != member.id {
+                        return Err("archive_reservation_identity_conflict".into());
+                    }
+                    reservation
+                        .invocation_ids
+                        .extend(history.invocation_ids.iter().cloned());
+                    apply_closure(
+                        &mut history.closed_at,
+                        &mut history.closed_at_source,
+                        &mut history.expires_at,
+                        history.preserved,
+                        reservation.closed_at,
+                    );
+                    stage_reservation_archive(root, &stage_id, &history, &mut staged)?;
+                }
+            }
+            reservation.invocation_ids.sort();
+            reservation.invocation_ids.dedup();
             stage_reservation_archive(root, &stage_id, &reservation, &mut staged)?;
             for id in &reservation.invocation_ids {
                 let mut archive = if let Some(archive) = staged_invocations.get(id).cloned() {
@@ -282,6 +304,12 @@ pub fn prepare_maintenance(
                 } else {
                     continue;
                 };
+                if archive.owner != reservation.owner
+                    || archive.invocation_id != *id
+                    || !member_set.contains(&archive.reservation_id)
+                {
+                    return Err("archive_invocation_identity_conflict".into());
+                }
                 apply_closure(
                     &mut archive.closed_at,
                     &mut archive.closed_at_source,
@@ -293,9 +321,9 @@ pub fn prepare_maintenance(
                 stage_invocation_indexes(root, &stage_id, &archive, &mut staged)?;
             }
         }
-        MaintenancePlanKind::Expire => {
+        MaintenancePlanKind::Expire(protection) => {
             pause_maintenance_io_if_configured();
-            expired_files = expire(root, plan.at)?;
+            expired_files = expire(root, plan.at, protection)?;
         }
     }
     Ok(PreparedMaintenance {
@@ -327,7 +355,7 @@ pub fn prepared_maintenance_eligible(
             invocations,
             prepared.plan.at,
         ),
-        MaintenancePlanKind::Expire => true,
+        MaintenancePlanKind::Expire(_) => true,
     })
 }
 
@@ -408,7 +436,7 @@ pub fn commit_published_maintenance(
             }
             report.archived_reservations = 1;
         }
-        MaintenancePlanKind::Expire => {
+        MaintenancePlanKind::Expire(_) => {
             report.expired_files = prepared.expired_files;
         }
     }
@@ -539,7 +567,7 @@ fn closed_roots(s: &Document) -> Vec<String> {
     s.data
         .demands
         .values()
-        .filter(|d| rootish(d) && d.reservation_closed.is_some())
+        .filter(|d| rootish(d) && (d.reservation_closed.is_some() || legacy_terminal(d)))
         .map(|d| d.id.clone())
         .collect()
 }
@@ -552,9 +580,6 @@ fn closed_group_eligible(s: &Document, root_id: &str, at: u64) -> bool {
     let Some(root) = s.data.demands.get(root_id) else {
         return false;
     };
-    if root.reservation_closed.is_none() {
-        return false;
-    }
     let Some(member_ids) = member_ids(s, root) else {
         return false;
     };
@@ -565,7 +590,21 @@ fn closed_group_eligible(s: &Document, root_id: &str, at: u64) -> bool {
     if members.len() != member_ids.len() || !members.iter().all(|d| demand_retirable(s, d)) {
         return false;
     }
+    if root.reservation_closed.is_none()
+        && !members.iter().all(|member| {
+            legacy_terminal(member)
+                && member.owner == root.owner
+                && (member.id == root.id || member.reservation_id.as_deref() == Some(&root.id))
+        })
+    {
+        return false;
+    }
     let member_set = member_ids.iter().cloned().collect::<BTreeSet<_>>();
+    if s.data.demands.values().any(|d| {
+        d.state == DemandState::Preparing && d.victims.iter().any(|id| member_set.contains(id))
+    }) {
+        return false;
+    }
     if !scopes_closed_or_expired(s, &member_set, at) {
         return false;
     }
@@ -574,6 +613,18 @@ fn closed_group_eligible(s: &Document, root_id: &str, at: u64) -> bool {
         .values()
         .filter(|i| member_set.contains(&i.request.reservation_id))
         .all(|i| invocation_retirable_after_closure(s, &member_set, i, at))
+}
+
+// Legacy expiry and preemption can complete without an explicit close request.
+fn legacy_terminal(d: &Demand) -> bool {
+    d.released
+        && matches!(
+            d.state,
+            DemandState::Released
+                | DemandState::Cancelled
+                | DemandState::Expired
+                | DemandState::Preempted
+        )
 }
 
 fn demand_retirable(s: &Document, d: &Demand) -> bool {
@@ -1374,46 +1425,97 @@ fn pause_maintenance_io_if_configured() {}
 #[cfg(not(test))]
 fn pause_maintenance_publish_io_if_configured() {}
 
-fn expire(root: &Path, at: u64) -> Result<usize, String> {
+#[derive(Clone)]
+struct ExpiryProtection {
+    invocations: BTreeSet<String>,
+    demands: BTreeSet<String>,
+}
+impl From<&Document> for ExpiryProtection {
+    fn from(s: &Document) -> Self {
+        Self {
+            invocations: s.data.invocations.keys().cloned().collect(),
+            demands: s.data.demands.keys().cloned().collect(),
+        }
+    }
+}
+impl ExpiryProtection {
+    fn invocation_expired(&self, archive: &InvocationArchive, at: u64) -> bool {
+        !archive.preserved
+            && expired(archive.expires_at, at)
+            && !self.invocations.contains(&archive.invocation_id)
+            && !self.demands.contains(&archive.reservation_id)
+            && !matches!(
+                archive.record.state,
+                InvocationState::Queued | InvocationState::Running
+            )
+    }
+
+    fn reservation_expired(&self, archive: &ReservationArchive, at: u64) -> bool {
+        !archive.preserved
+            && expired(archive.expires_at, at)
+            && !self.demands.contains(&archive.reservation_id)
+            && !archive.demands.iter().any(|d| self.demands.contains(&d.id))
+    }
+}
+fn expire(root: &Path, at: u64, protection: &ExpiryProtection) -> Result<usize, String> {
     let mut removed = 0;
     for owner in owner_dirs(root)? {
-        for archive in invocation_archives(&owner)? {
-            if archive.preserved || !expired(archive.expires_at, at) {
+        for (receipt_path, archive) in
+            archive_files_in::<InvocationArchive>(owner.join("invocations"))?
+        {
+            if !protection.invocation_expired(&archive, at) {
                 continue;
             }
-            crate::payload_store::remove_invocation_payloads(root, &archive.record)?;
-            remove_file_if_exists(&invocation_path(
-                root,
-                &archive.owner,
-                &archive.invocation_id,
-            ))?;
-            remove_file_if_exists(&submission_index_path(
-                root,
-                &archive.owner,
-                &archive.reservation_id,
-                &archive.submission_id,
-            ))?;
-            if let Some(work_id) = archive.work_id.as_ref() {
-                remove_file_if_exists(&work_index_path(root, &archive.owner, work_id))?;
+            if archive.schema != ARCHIVE_SCHEMA
+                || archive.record.owner != archive.owner
+                || archive.record.id != archive.invocation_id
+                || archive.record.request.reservation_id != archive.reservation_id
+                || archive.record.request.submission_id != archive.submission_id
+                || invocation_path(root, &archive.owner, &archive.invocation_id) != receipt_path
+            {
+                return Err("invalid_cleanup_receipt".into());
             }
-            removed += 1;
-        }
-        for archive in reservation_archives(&owner)? {
-            if archive.preserved || !expired(archive.expires_at, at) {
-                continue;
-            }
-            remove_file_if_exists(&reservation_path(
-                root,
-                &archive.owner,
-                &archive.reservation_id,
-            ))?;
-            if let Some(acquisition_id) = archive.acquisition_id.as_ref() {
-                remove_file_if_exists(&acquisition_index_path(
+            crate::payload_store::expire_invocation_payloads(root, &archive.record)?;
+            remove_invocation_index(
+                &submission_index_path(
                     root,
                     &archive.owner,
-                    acquisition_id,
-                ))?;
+                    &archive.reservation_id,
+                    &archive.submission_id,
+                ),
+                &archive,
+            )?;
+            if let Some(work_id) = archive.work_id.as_ref() {
+                remove_invocation_index(&work_index_path(root, &archive.owner, work_id), &archive)?;
             }
+            remove_file_if_exists(&receipt_path)?;
+            removed += 1;
+        }
+        for (receipt_path, archive) in
+            archive_files_in::<ReservationArchive>(owner.join("reservations"))?
+        {
+            if !protection.reservation_expired(&archive, at) {
+                continue;
+            }
+            if archive.schema != ARCHIVE_SCHEMA
+                || reservation_path(root, &archive.owner, &archive.reservation_id) != receipt_path
+            {
+                return Err("invalid_cleanup_receipt".into());
+            }
+            if let Some(acquisition_id) = archive.acquisition_id.as_ref() {
+                let path = acquisition_index_path(root, &archive.owner, acquisition_id);
+                if let Some(pointer) = read_json::<ReservationPointer>(&path)? {
+                    if pointer.schema != ARCHIVE_SCHEMA || pointer.owner != archive.owner {
+                        return Err("invalid_cleanup_index".into());
+                    }
+                    if pointer.reservation_id == archive.reservation_id {
+                        remove_file_if_exists(&path)?;
+                    }
+                } else {
+                    sync_parent_if_exists(&path)?;
+                }
+            }
+            remove_file_if_exists(&receipt_path)?;
             removed += 1;
         }
     }
@@ -1425,14 +1527,18 @@ fn expired(expires_at: Option<u64>, at: u64) -> bool {
 }
 
 #[allow(dead_code)]
-fn expired_archive_exists(root: &Path, at: u64) -> Result<bool, String> {
+fn expired_archive_exists(
+    root: &Path,
+    at: u64,
+    protection: &ExpiryProtection,
+) -> Result<bool, String> {
     for owner in owner_dirs(root)? {
         if invocation_archives(&owner)?
             .into_iter()
-            .any(|archive| !archive.preserved && expired(archive.expires_at, at))
+            .any(|archive| protection.invocation_expired(&archive, at))
             || reservation_archives(&owner)?
                 .into_iter()
-                .any(|archive| !archive.preserved && expired(archive.expires_at, at))
+                .any(|archive| protection.reservation_expired(&archive, at))
         {
             return Ok(true);
         }
@@ -1473,6 +1579,12 @@ fn candidate_reservation_archives(
 }
 
 fn archives_in<T: DeserializeOwned>(path: PathBuf) -> Result<Vec<T>, String> {
+    Ok(archive_files_in(path)?
+        .into_iter()
+        .map(|(_, record)| record)
+        .collect())
+}
+fn archive_files_in<T: DeserializeOwned>(path: PathBuf) -> Result<Vec<(PathBuf, T)>, String> {
     let Ok(entries) = fs::read_dir(path) else {
         return Ok(Vec::new());
     };
@@ -1481,7 +1593,7 @@ fn archives_in<T: DeserializeOwned>(path: PathBuf) -> Result<Vec<T>, String> {
         let path = entry.map_err(|e| e.to_string())?.path();
         if path.extension().and_then(|e| e.to_str()) == Some("json") {
             if let Some(archive) = read_json(&path)? {
-                archives.push(archive);
+                archives.push((path, archive));
             }
         }
     }
@@ -1519,9 +1631,32 @@ fn write_json<T: Serialize>(path: &Path, value: &T) -> Result<(), String> {
     atomic_write(path, &contents)
 }
 
+fn remove_invocation_index(path: &Path, archive: &InvocationArchive) -> Result<(), String> {
+    let Some(pointer) = read_json::<InvocationPointer>(path)? else {
+        return sync_parent_if_exists(path);
+    };
+    if pointer.schema != ARCHIVE_SCHEMA || pointer.owner != archive.owner {
+        return Err("invalid_cleanup_index".into());
+    }
+    if pointer.invocation_id == archive.invocation_id {
+        remove_file_if_exists(path)?;
+    }
+    Ok(())
+}
+
 fn remove_file_if_exists(path: &Path) -> Result<(), String> {
     match fs::remove_file(path) {
-        Ok(()) => Ok(()),
+        Ok(()) => (),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
+        Err(e) => return Err(e.to_string()),
+    }
+    sync_parent_if_exists(path)
+}
+
+fn sync_parent_if_exists(path: &Path) -> Result<(), String> {
+    let parent = path.parent().ok_or("invalid_archive_path")?;
+    match fs::File::open(parent) {
+        Ok(directory) => directory.sync_all().map_err(|e| e.to_string()),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(e) => Err(e.to_string()),
     }
@@ -1964,6 +2099,133 @@ mod tests {
         assert!(doc.data.demands.contains_key("reservation"));
         assert!(doc.data.invocations.contains_key("call"));
         discard_prepared_maintenance(&prepared);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn legacy_closed_group_starts_retention_for_archived_member_calls() {
+        let root = root("legacy-closure");
+        let (mut parent, mut member) = reservation_pair("reservation", "coder", DemandState::Ready);
+        close_released(&mut parent);
+        close_released(&mut member);
+        parent.reservation_closed = None;
+        member.reservation_closed = None;
+        let mut doc = reservation_document(parent, member);
+        let call = invocation("call", "coder", InvocationState::Completed);
+        archive_invocation(&root, &doc, &call, None).unwrap();
+
+        let at = 100;
+        let plan = plan_maintenance(&root, &doc, at).unwrap().unwrap();
+        let prepared = prepare_maintenance(&root, plan).unwrap();
+        assert!(prepared_maintenance_eligible(&doc, &prepared).unwrap());
+        publish_prepared_maintenance(&prepared).unwrap();
+        let result = commit_published_maintenance(&mut doc, prepared).unwrap();
+
+        assert_eq!(result.archived_reservations, 1);
+        assert!(doc.data.demands.is_empty());
+        let archive = read_invocation(&root, "athba", "call").unwrap().unwrap();
+        assert_eq!(archive.closed_at, Some(at));
+        assert_eq!(archive.expires_at, Some(at + RETENTION_SECONDS));
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn expired_archive_does_not_delete_live_payload_after_interrupted_publication() {
+        let root = root("expire-live-reference");
+        let d = demand("reservation", DemandState::Ready);
+        let mut call = invocation("call", "reservation", InvocationState::Running);
+        crate::payload_store::store_request(&root, &mut call).unwrap();
+        let path = root.join(&call.request_ref.as_ref().unwrap().path);
+        let mut archived = call.clone();
+        archived.state = InvocationState::Completed;
+        let mut doc = document(d, call);
+        archive_invocation(&root, &doc, &archived, Some(1)).unwrap();
+
+        let at = 1 + RETENTION_SECONDS;
+        assert!(plan_maintenance(&root, &doc, at).unwrap().is_none());
+        assert!(path.exists());
+
+        doc.data.invocations.clear();
+        doc.data.demands.clear();
+        let plan = plan_maintenance(&root, &doc, at).unwrap().unwrap();
+        let prepared = prepare_maintenance(&root, plan).unwrap();
+        assert!(!path.exists());
+        assert!(!path.parent().unwrap().exists());
+        let report = commit_published_maintenance(&mut doc, prepared).unwrap();
+        assert!(report.expired_files > 0);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn expired_payload_cleanup_resumes_and_preserves_uncommitted_files() {
+        let root = root("expire-resume");
+        let d = demand("reservation", DemandState::Released);
+        let mut call = invocation("call", "reservation", InvocationState::Completed);
+        crate::payload_store::store_request(&root, &mut call).unwrap();
+        crate::payload_store::store_result(&root, &mut call, json!({"answer": 1})).unwrap();
+        let request = root.join(&call.request_ref.as_ref().unwrap().path);
+        let result = root.join(&call.result_ref.as_ref().unwrap().path);
+        let uncommitted = request.with_file_name("late_result.json");
+        fs::write(&uncommitted, b"uncommitted").unwrap();
+        let mut doc = document(d, call);
+        assert_eq!(
+            maintain(&root, &mut doc, 1).unwrap().archived_invocations,
+            1
+        );
+        assert!(request.exists());
+        assert!(result.exists());
+
+        // Simulate interruption after the first unlink, before archiving/index cleanup.
+        fs::remove_file(request).unwrap();
+        assert!(
+            maintain(&root, &mut doc, 1 + RETENTION_SECONDS)
+                .unwrap()
+                .expired_files
+                > 0
+        );
+        assert!(!result.exists());
+        assert!(uncommitted.exists());
+        assert_eq!(
+            maintain(&root, &mut doc, 1 + RETENTION_SECONDS)
+                .unwrap()
+                .expired_files,
+            0
+        );
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn expired_archive_preserves_an_index_reassigned_to_a_new_call() {
+        let root = root("expire-reused-index");
+        let d = demand("reservation", DemandState::Released);
+        let call = invocation("old", "reservation", InvocationState::Completed);
+        let index = submission_index_path(
+            &root,
+            &call.owner,
+            "reservation",
+            &call.request.submission_id,
+        );
+        let mut doc = document(d, call);
+        assert_eq!(
+            maintain(&root, &mut doc, 1).unwrap().archived_invocations,
+            1
+        );
+        let new_pointer = InvocationPointer {
+            schema: ARCHIVE_SCHEMA.into(),
+            owner: "athba".into(),
+            invocation_id: "new".into(),
+            expires_at: None,
+        };
+        write_json(&index, &new_pointer).unwrap();
+
+        assert!(
+            maintain(&root, &mut doc, 1 + RETENTION_SECONDS)
+                .unwrap()
+                .expired_files
+                > 0
+        );
+        let pointer = read_json::<InvocationPointer>(&index).unwrap().unwrap();
+        assert_eq!(pointer.invocation_id, "new");
         fs::remove_dir_all(root).unwrap();
     }
 

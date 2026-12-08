@@ -55,7 +55,7 @@ fn normalize_reasoning(profile: &Profile, body: &mut Map<String, Value>) -> Resu
         return Ok(());
     }
     match profile.backend {
-        Backend::LlamaCpp | Backend::Strata => {
+        Backend::LlamaCpp | Backend::Strata | Backend::Polystrata => {
             body.insert(
                 "chat_template_kwargs".into(),
                 json!({"enable_thinking": false}),
@@ -85,13 +85,13 @@ fn explicit_reasoning(
                 json!({"reasoning_effort": effort}),
             );
         }
-        Backend::Strata if effort == "none" => {
+        Backend::Strata | Backend::Polystrata if effort == "none" => {
             body.insert(
                 "chat_template_kwargs".into(),
                 json!({"enable_thinking": false}),
             );
         }
-        Backend::Strata => {
+        Backend::Strata | Backend::Polystrata => {
             body.insert("reasoning_effort".into(), json!(effort));
         }
         _ => {

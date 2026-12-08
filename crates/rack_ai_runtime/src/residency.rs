@@ -194,6 +194,8 @@ pub fn cache_after_release(service: &Service, d: &Demand) -> Result<bool, String
 }
 
 /// Archived reservations retain owner-scoped provenance for cache cleanup.
+const CANCEL_EVICTION_LOCK_BUDGET: std::time::Duration = std::time::Duration::from_secs(8);
+
 pub fn evict_cancelled_reservation(service: &Service, input: (&str, &str)) -> Result<(), String> {
     let (owner, id) = input;
     let requested = service.inspect(owner, id)?;
@@ -209,6 +211,7 @@ pub fn evict_cancelled_reservation(service: &Service, input: (&str, &str)) -> Re
     } else {
         root.services.values().cloned().collect()
     };
+    let lock_deadline = std::time::Instant::now() + CANCEL_EVICTION_LOCK_BUDGET;
     for id in ids {
         let member = service.inspect(owner, &id)?;
         if member.owner != owner
@@ -216,14 +219,18 @@ pub fn evict_cancelled_reservation(service: &Service, input: (&str, &str)) -> Re
         {
             return Err("reservation_membership_mismatch".into());
         }
-        evict_cancelled_activation(service, &member)?;
+        evict_cancelled_activation(service, (&member, lock_deadline))?;
     }
     Ok(())
 }
 
 /// Fence adoption under the authority lock before stopping the verified process.
-fn evict_cancelled_activation(service: &Service, d: &Demand) -> Result<(), String> {
-    let record = service.authority.update(|s| {
+fn evict_cancelled_activation(
+    service: &Service,
+    input: (&Demand, std::time::Instant),
+) -> Result<(), String> {
+    let (d, lock_deadline) = input;
+    let record = service.authority.update_before(lock_deadline, |s| {
         let activation = d.backend_activation();
         // A new reservation may already have selected this cache for adoption.
         if s.data.demands.values().any(|candidate| {
@@ -247,7 +254,7 @@ fn evict_cancelled_activation(service: &Service, d: &Demand) -> Result<(), Strin
     })?;
     if let Some(record) = record {
         evict_record(&service.config, &record)?;
-        service.authority.update(|s| {
+        service.authority.update_before(lock_deadline, |s| {
             remove_if_unchanged(s, &record);
             Ok(())
         })?;

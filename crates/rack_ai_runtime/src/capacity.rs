@@ -3,6 +3,9 @@
 use crate::types::*;
 use serde::Deserialize;
 
+// Baseline allowance per pending call for the aggregate active payload budget.
+// This is not the scoped HTTP limit. Large calls charge actual stored bytes;
+// do not multiply the aggregate storage budget by the larger transport limit.
 pub const API_REQUEST_BODY_BYTES: u64 = 1024 * 1024;
 const CONTROL_COMPLETION_HEADROOM_BYTES: u64 = 64 * 1024;
 const PAYLOAD_COMPLETION_HEADROOM_BYTES: u64 = 64 * 1024;

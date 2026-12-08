@@ -8,7 +8,8 @@ use std::{
     time::{Duration, Instant},
 };
 
-const LOCK_TIMEOUT: Duration = Duration::from_secs(3);
+const LEGACY_LOCK_TIMEOUT: Duration = Duration::from_secs(3);
+pub const LOCK_TIMEOUT: Duration = Duration::from_millis(3500);
 const LOCK_POLL: Duration = Duration::from_millis(20);
 
 pub struct ResourceReservations {
@@ -49,6 +50,10 @@ pub(crate) fn lock_contended(error: &str) -> bool {
 }
 
 pub fn bounded_lock(path: &Path) -> Result<File, String> {
+    lock_with_timeout(path, LEGACY_LOCK_TIMEOUT)
+}
+
+pub(crate) fn lock_with_timeout(path: &Path, timeout: Duration) -> Result<File, String> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
@@ -59,12 +64,16 @@ pub fn bounded_lock(path: &Path) -> Result<File, String> {
         .write(true)
         .open(path)
         .map_err(|e| e.to_string())?;
-    let deadline = Instant::now() + LOCK_TIMEOUT;
+    let deadline = Instant::now() + timeout;
     loop {
         match file.try_lock() {
             Ok(()) => return Ok(file),
-            Err(std::fs::TryLockError::WouldBlock) if Instant::now() < deadline => {
-                std::thread::sleep(LOCK_POLL)
+            Err(error @ std::fs::TryLockError::WouldBlock) => {
+                let remaining = deadline.saturating_duration_since(Instant::now());
+                if remaining.is_zero() {
+                    return Err(format!("resource lock unavailable: {error}"));
+                }
+                std::thread::sleep(LOCK_POLL.min(remaining));
             }
             Err(error) => return Err(format!("resource lock unavailable: {error}")),
         }

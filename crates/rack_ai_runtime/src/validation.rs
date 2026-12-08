@@ -124,6 +124,7 @@ impl ProfileValidation<'_> {
             || p.max_output_tokens > p.context_tokens
             || u64::from(p.max_input_tokens) + u64::from(p.max_output_tokens)
                 > u64::from(p.context_tokens)
+                && !crate::input_preflight::enforces_combined_context(p)
             || p.capabilities.is_empty()
             || (p.qualified && p.evidence.is_empty())
             || (p.driver == Driver::Fixture && !c.fixture_mode)
@@ -202,8 +203,10 @@ impl ProfileValidation<'_> {
         {
             return Err("comfyui requires pinned media configuration".into());
         }
-        if matches!(p.backend, Backend::LlamaCpp | Backend::Strata)
-            && (p.artifact.is_none() || p.artifact_sha256.as_ref().is_none_or(|h| h.len() != 64))
+        if matches!(
+            p.backend,
+            Backend::LlamaCpp | Backend::Strata | Backend::Polystrata
+        ) && (p.artifact.is_none() || p.artifact_sha256.as_ref().is_none_or(|h| h.len() != 64))
         {
             return Err("llama_cpp requires a pinned artifact".into());
         }
@@ -221,6 +224,22 @@ mod image_mime_tests {
                 .unwrap();
         config.profiles.retain(|profile| profile.tag == "tiny-uncd");
         config
+    }
+
+    #[test]
+    fn exact_strata_preflight_enforces_a_combined_context_budget() {
+        let mut config = config();
+        let mut profile: Profile = serde_json::from_str(include_str!(
+            "../../../config/runtime/profiles/dual-brain.json"
+        ))
+        .unwrap();
+        profile.context_tokens = 1_048_576;
+        profile.max_input_tokens = 1_048_567;
+        profile.max_output_tokens = 65_536;
+        config.profiles = vec![profile];
+        assert_eq!(validate(&config), Ok(()));
+        config.profiles[0].enforce_input_limits = false;
+        assert!(validate(&config).is_err());
     }
 
     #[test]

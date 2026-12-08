@@ -2,6 +2,12 @@
 use crate::config::{Backend, Profile};
 use crate::protocol::Protocol;
 
+pub(crate) fn enforces_combined_context(profile: &Profile) -> bool {
+    profile.backend == Backend::Strata
+        && profile.input_token_preflight
+        && profile.enforce_input_limits
+}
+
 pub(crate) fn validate(profile: &Profile) -> Result<(), String> {
     if profile.native_multimodal_counter()
         && (!profile.input_token_preflight

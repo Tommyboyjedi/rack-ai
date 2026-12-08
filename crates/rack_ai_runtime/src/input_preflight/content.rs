@@ -25,9 +25,6 @@ fn countable(message: &Value, native: bool) -> bool {
     if crate::protocol::text_message(message) {
         return true;
     }
-    if !native {
-        return false;
-    }
     let role = message.get("role").and_then(Value::as_str);
     if !matches!(
         role,
@@ -46,7 +43,7 @@ fn countable(message: &Value, native: bool) -> bool {
         .iter()
         .all(|part| match part.get("type").and_then(Value::as_str) {
             Some("text") => part.get("text").is_some_and(Value::is_string),
-            Some("image_url") if role == Some("user") => {
+            Some("image_url") if native && role == Some("user") => {
                 part.get("image_url").is_some_and(image_options)
             }
             _ => false,
@@ -67,6 +64,54 @@ fn image_options(image: &Value) -> bool {
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn legacy_counter_accepts_standard_user_text_parts() {
+        let message = json!({
+            "role": "user",
+            "content": [{"type": "text", "text": "Review this code"}]
+        });
+        assert!(countable(&message, false));
+    }
+
+    #[test]
+    fn legacy_counter_accepts_ordered_text_parts_and_tool_results() {
+        let message = json!({
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "First part"},
+                {"type": "text", "text": "Second part"}
+            ]
+        });
+        assert!(countable(&message, false));
+
+        let tool = json!({
+            "role": "tool",
+            "tool_call_id": "call-1",
+            "content": [{"type": "text", "text": "File contents"}]
+        });
+        assert!(countable(&tool, false));
+    }
+
+    #[test]
+    fn legacy_counter_still_rejects_unqualified_content_parts() {
+        for content in [
+            json!([]),
+            json!([{"type": "text", "text": 42}]),
+            json!([{"type": "text"}]),
+            json!([{"type": "audio"}]),
+            json!([{"type": "image_url", "image_url": {"url": "fixture"}}]),
+            json!([
+                {"type": "text", "text": "Describe"},
+                {"type": "image_url", "image_url": {"url": "fixture"}}
+            ]),
+        ] {
+            assert!(!countable(
+                &json!({"role": "user", "content": content}),
+                false
+            ));
+        }
+    }
+
     #[test]
     fn native_accepts_standard_text_and_user_image_arrays_only() {
         let image = json!({"role":"user","content":[{"type":"text","text":"Describe"},
