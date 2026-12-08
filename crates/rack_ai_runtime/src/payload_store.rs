@@ -127,6 +127,75 @@ pub fn remove_invocation_payloads(root: &Path, invocation: &Invocation) -> Resul
     Ok(())
 }
 
+/// The persisted archive remains the cleanup receipt until every unlink is durable.
+pub(crate) fn expire_invocation_payloads(
+    root: &Path,
+    invocation: &Invocation,
+) -> Result<(), String> {
+    let identity = (&invocation.owner[..], &invocation.id[..]);
+    let request = relative_path(identity.0, identity.1, PayloadSlot::Request)?;
+    let Some(relative_dir) = request.parent() else {
+        return Err("invalid_payload_reference".into());
+    };
+    let folder = root.join(relative_dir);
+    let mut current = root.to_path_buf();
+    for component in relative_dir {
+        current.push(component);
+        match fs::symlink_metadata(&current) {
+            Ok(meta) if meta.is_dir() => (),
+            Ok(_) => return Err("invalid_payload_directory".into()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => break,
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+    for (slot, reference) in [
+        (PayloadSlot::Request, invocation.request_ref.as_ref()),
+        (PayloadSlot::Result, invocation.result_ref.as_ref()),
+        (PayloadSlot::LateResult, invocation.late_result_ref.as_ref()),
+    ] {
+        let Some(reference) = reference else { continue };
+        let expected = relative_path(identity.0, identity.1, slot)?;
+        if Path::new(&reference.path) != expected {
+            return Err("invalid_payload_reference".into());
+        }
+        let path = root.join(expected);
+        match fs::symlink_metadata(&path) {
+            Ok(meta) if meta.is_file() => {
+                let _: Value = read(root, reference)?;
+                remove_reference(root, reference)?;
+            }
+            Ok(_) => return Err("invalid_payload_reference".into()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+    sync_existing_directory(&folder)?;
+    match fs::remove_dir(&folder) {
+        Ok(()) => (),
+        Err(e)
+            if matches!(
+                e.kind(),
+                std::io::ErrorKind::NotFound | std::io::ErrorKind::DirectoryNotEmpty
+            ) =>
+        {
+            ()
+        }
+        Err(e) => return Err(e.to_string()),
+    }
+    if let Some(parent) = folder.parent() {
+        sync_existing_directory(parent)?;
+    }
+    Ok(())
+}
+
+fn sync_existing_directory(path: &Path) -> Result<(), String> {
+    match fs::File::open(path) {
+        Ok(directory) => directory.sync_all().map_err(|e| e.to_string()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
 pub fn remove_uncommitted_result_payloads(
     root: &Path,
     invocation: &Invocation,

@@ -1,3 +1,5 @@
+mod inference_ingress;
+
 use crate::{
     admission::Admission,
     control::{Control, ControlContext},
@@ -73,6 +75,9 @@ pub enum Request {
 pub(crate) const MAX_HTTP_BODY_BYTES: usize = 1024 * 1024;
 
 pub fn router(service: Arc<Service>) -> Router {
+    let ingress = Arc::new(tokio::sync::Semaphore::new(
+        inference_ingress::LARGE_REQUEST_SLOTS,
+    ));
     Router::new()
         .route("/runtime/v1", post(handle))
         .route("/runtime/v1/contract", get(crate::contract::handle))
@@ -84,7 +89,10 @@ pub fn router(service: Arc<Service>) -> Router {
         )
         .route(
             "/scoped/{id}/{generation}/v1/chat/completions/preflight",
-            post(crate::input_preflight::handle),
+            post(crate::input_preflight::handle).layer(axum::middleware::from_fn_with_state(
+                Arc::clone(&ingress),
+                inference_ingress::limit,
+            )),
         )
         .route(
             "/scoped/{id}/{generation}/v1/invocations/{invocation}",
@@ -92,7 +100,10 @@ pub fn router(service: Arc<Service>) -> Router {
         )
         .route(
             "/scoped/{id}/{generation}/v1/{*path}",
-            post(crate::scoped_gateway::handle),
+            post(crate::scoped_gateway::handle).layer(axum::middleware::from_fn_with_state(
+                ingress,
+                inference_ingress::limit,
+            )),
         )
         .route(
             "/scoped/{id}/{generation}/v1/scopes/{namespace}",
@@ -459,7 +470,10 @@ fn runtime_features(p: &crate::config::Profile) -> Value {
     let mut value = json!({"protocols":p.protocols,
         "streaming":{"supported":p.streaming,"delivery":"buffered_sse"},
         "tools":{"execution":"client_owned"}});
-    if p.backend == crate::config::Backend::Strata {
+    if matches!(
+        p.backend,
+        crate::config::Backend::Strata | crate::config::Backend::Polystrata
+    ) {
         value["structured_output"] = json!({"method":"prompt_and_validate",
             "constrained_decoding":false,"with_tools":false});
     }

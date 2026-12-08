@@ -1,10 +1,13 @@
 //! Managed claims extend the canonical authority, using the same lock as legacy leases.
-use crate::resource_reservations::{ResourceReservations, bounded_lock};
+use crate::authority_lock_metrics::AuthorityLockMetrics;
+use crate::resource_reservations::{
+    LOCK_TIMEOUT, ResourceReservations, lock_contended, lock_with_timeout,
+};
 use rack_ai_application::durable_file::atomic_write;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 const COMPLETION_LOCK_RETRIES: usize = 2;
 pub const MAX_AUTHORITY_BYTES: u64 = 32 * 1024 * 1024;
-use std::{collections::BTreeMap, fs, path::Path};
+use std::{collections::BTreeMap, fs, path::Path, time::Instant};
 #[derive(Clone, Default, Deserialize, Serialize)]
 pub struct AuthorityDocument<T> {
     pub claims: BTreeMap<String, String>,
@@ -26,13 +29,18 @@ pub fn read_claims(root: &Path) -> Result<BTreeMap<String, String>, String> {
 pub struct ManagedAuthority<T> {
     pub resources: ResourceReservations,
     marker: std::marker::PhantomData<T>,
+    metrics: AuthorityLockMetrics,
 }
 impl<T: Default + DeserializeOwned + Serialize> ManagedAuthority<T> {
     pub fn new(root: std::path::PathBuf) -> Self {
         Self {
             resources: ResourceReservations::new(root),
             marker: std::marker::PhantomData,
+            metrics: AuthorityLockMetrics::default(),
         }
+    }
+    pub fn lock_metrics(&self) -> serde_json::Value {
+        self.metrics.snapshot()
     }
     pub fn read<R>(
         &self,
@@ -62,46 +70,82 @@ impl<T: Default + DeserializeOwned + Serialize> ManagedAuthority<T> {
             serde_json::from_slice(&raw).map_err(|e| format!("managed authority corrupt: {e}"))?;
         Ok((state, raw))
     }
+    #[track_caller]
     pub fn update<R>(
         &self,
         action: impl FnOnce(&mut AuthorityDocument<T>) -> Result<R, String>,
     ) -> Result<R, String> {
-        self.update_with_lock_retries(0, action)
+        self.update_with_lock_retries((0, None, std::panic::Location::caller()), action)
+    }
+
+    /// Bound a series of authority writes by a shared deadline.
+    #[track_caller]
+    pub fn update_before<R>(
+        &self,
+        deadline: Instant,
+        action: impl FnOnce(&mut AuthorityDocument<T>) -> Result<R, String>,
+    ) -> Result<R, String> {
+        self.update_with_lock_retries((0, Some(deadline), std::panic::Location::caller()), action)
     }
 
     /// Retry only lock acquisition, before the completion closure can have effects.
+    #[track_caller]
     pub fn commit_completion<R>(
         &self,
         action: impl FnOnce(&mut AuthorityDocument<T>) -> Result<R, String>,
     ) -> Result<R, String> {
-        self.update_with_lock_retries(COMPLETION_LOCK_RETRIES, action)
+        self.update_with_lock_retries(
+            (
+                COMPLETION_LOCK_RETRIES,
+                None,
+                std::panic::Location::caller(),
+            ),
+            action,
+        )
     }
 
     fn update_with_lock_retries<R>(
         &self,
-        mut retries: usize,
+        limits: (usize, Option<Instant>, &std::panic::Location<'_>),
         action: impl FnOnce(&mut AuthorityDocument<T>) -> Result<R, String>,
     ) -> Result<R, String> {
+        let (mut retries, deadline, operation) = limits;
         let lock_path = self.resources.root().join("authority.lock");
-        let _lock = loop {
-            match bounded_lock(&lock_path) {
-                Err(error)
-                    if retries > 0 && crate::resource_reservations::lock_contended(&error) =>
-                {
+        let path = self.resources.root().join("managed.json");
+        let mut timing = loop {
+            let started = Instant::now();
+            let timeout = deadline
+                .map(|deadline| {
+                    deadline
+                        .saturating_duration_since(started)
+                        .min(LOCK_TIMEOUT)
+                })
+                .unwrap_or(LOCK_TIMEOUT);
+            match lock_with_timeout(&lock_path, timeout) {
+                Ok(file) => break self.metrics.guard(file, started.elapsed()),
+                Err(error) if lock_contended(&error) => {
+                    self.metrics.timeout(operation, (started.elapsed(), &path));
+                    if retries == 0 {
+                        return Err(error);
+                    }
                     retries -= 1;
                 }
-                result => break result?,
+                Err(error) => return Err(error),
             }
         };
-        let path = self.resources.root().join("managed.json");
         let (mut state, before) = self.load()?;
         let result = action(&mut state)?;
+        let serialization = Instant::now();
         let encoded = serde_json::to_string(&state).map_err(|e| e.to_string())?;
+        timing.serialization = serialization.elapsed();
         if encoded.len() as u64 > MAX_AUTHORITY_BYTES {
             return Err("managed authority retention full".into());
         }
         if encoded.as_bytes() != before {
-            atomic_write(&path, &encoded)?;
+            let persistence = Instant::now();
+            let saved = atomic_write(&path, &encoded);
+            timing.persistence = persistence.elapsed();
+            saved?;
         }
         Ok(result)
     }
@@ -111,6 +155,34 @@ impl<T: Default + DeserializeOwned + Serialize> ManagedAuthority<T> {
 mod tests {
     use super::*;
     use std::os::unix::fs::MetadataExt;
+    #[test]
+    fn updates_share_a_bounded_deadline() {
+        let root = std::env::temp_dir().join(format!(
+            "rack-authority-deadline-{}",
+            crate::resource_reservations::new_identity().unwrap()
+        ));
+        let file = lock_with_timeout(&root.join("authority.lock"), LOCK_TIMEOUT).unwrap();
+        let authority = ManagedAuthority::<String>::new(root.clone());
+        let error = authority
+            .update_before::<()>(Instant::now(), |_| panic!("lock was unavailable"))
+            .unwrap_err();
+        assert!(lock_contended(&error));
+        drop(file);
+        authority.update(|_| Ok(())).unwrap();
+        let metrics = authority.lock_metrics();
+        assert_eq!(metrics["authority_lock_timeouts"], 1);
+        for histogram in ["successful_acquisition_wait", "hold"] {
+            let count: u64 = metrics[histogram]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|bucket| bucket.as_u64().unwrap())
+                .sum();
+            assert_eq!(count, 1);
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
+
     #[test]
     fn read_only_snapshot_and_hard_retention_failure_preserve_evidence() {
         let root = std::env::temp_dir().join(format!(

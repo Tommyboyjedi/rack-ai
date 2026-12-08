@@ -1,4 +1,6 @@
 """GPU-free tests for the prepared Strata adapter boundaries."""
+import importlib
+import json
 import os
 from pathlib import Path
 import sys
@@ -104,6 +106,28 @@ def test_adapter_does_not_expose_mutable_upstream_controls(tmp_path):
         handler.path = route
         handler.do_POST()
         assert handler.response[0] == 503
+
+
+@pytest.mark.parametrize("configured, expected", [(None, 1), (32, 32)])
+def test_managed_body_budget_preserves_default_and_allows_scoped_envelope(
+    tmp_path, monkeypatch, configured, expected
+):
+    config = tmp_path / "config.json"
+    values = {"gpu": [], "parallel": 1, "args": ["--layer-split", "18"]}
+    if configured is not None:
+        values["rackai_max_body_mib"] = configured
+    config.write_text(json.dumps(values))
+    monkeypatch.setenv("RACK_RUNTIME_ACTIVATION", "test")
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "GPU-one,GPU-two")
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    monkeypatch.setattr(sys, "argv", sys.argv.copy())
+    runtime = SimpleNamespace(CTX_SLACK=8, make_handler=lambda service: None)
+    structured = SimpleNamespace(jsonschema_modules=lambda: object())
+    monkeypatch.setattr(importlib, "import_module", lambda name: {
+        "serve.server": runtime, "serve.structured": structured,
+    }[name])
+    configure(["--runtime-root", str(tmp_path), "--config", str(config)])
+    assert runtime.body_limit() == expected * 1024 * 1024
 
 
 def test_startup_requires_managed_activation_before_importing_runtime(tmp_path, monkeypatch):

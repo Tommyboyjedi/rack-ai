@@ -26,7 +26,8 @@ and 15800 MiB respectively.
 Chat Completions supports streaming. Exact prompt counting enforces the
 1048576-token combined budget, including the requested output and the Strata
 8-token reserve. The independent output ceiling is 65536 tokens. The existing
-1 MiB request-body limit and the runtime response limit also apply. The model
+32 MiB scoped inference envelope, aggregate payload admission and runtime
+response limit also apply. The model
 can be selected using the existing Shared Bridge service controls. Agentic
 coding qualification is separate from service activation.
 

@@ -1,0 +1,1466 @@
+{
+  "tag": "deep-brain",
+  "version": "ornith-1.5-122b-ud-q3_k_xl-polystrata-42e489d-131k-managed-profile",
+  "model": "ornith-1.5-122b-ud-q3_k_xl",
+  "backend": "polystrata",
+  "driver": "systemd",
+  "qualified": true,
+  "evidence": [
+    "/srv/rack-ai/deployments/idle-runtime/evidence/deep-brain-20261127/qualification.json"
+  ],
+  "capabilities": [
+    "reasoning",
+    "coding"
+  ],
+  "context_tokens": 131072,
+  "max_input_tokens": 98304,
+  "max_output_tokens": 32768,
+  "protocols": [
+    "chat_completions"
+  ],
+  "streaming": true,
+  "resources": [
+    "gpu-4080-super",
+    "gpu-4060ti"
+  ],
+  "device_mib": {
+    "gpu-4080-super": 15800,
+    "gpu-4060ti": 15800
+  },
+  "host_mib": 55000,
+  "cpu_percent": 3200,
+  "endpoint": "http://127.0.0.1:8290",
+  "executable": "/srv/model-selection/runtimes/PolyStrata/terminal/.venv/bin/python",
+  "executable_sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+  "args": [
+    "/srv/model-selection/runtimes/PolyStrata/terminal/serve/server.py",
+    "--engine",
+    "strata",
+    "--config",
+    "/srv/rack-ai/deployments/idle-runtime/adapters/deep-brain/polystrata-ornith.json",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8290",
+    "--offline",
+    "--strict-model",
+    "--max-queue",
+    "0"
+  ],
+  "launch": {
+    "working_directory": "/srv/model-selection/runtimes/PolyStrata/terminal",
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "file_pins": [
+      {
+        "path": "/srv/rack-ai/deployments/idle-runtime/adapters/deep-brain/polystrata-ornith.json",
+        "sha256": "1493232668bf6bbdaa5df6f777fdd2025bedf0407a96ce4d7ba4712d422e1921"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/engine-poly/strata-poly",
+        "sha256": "02930018e5be3e8eddf83c93777d544bc012966591b101305dd24f73958f2445"
+      },
+      {
+        "path": "/srv/models/ornith-1.5-122b/UD-Q3_K_XL/Ornith-1.5-122B-UD-Q3_K_XL-00002-of-00003.gguf",
+        "sha256": "95f76e67ffc49e2b0b4a4dfe5c42269b4b275ecf9e3696f599f3eeac92180323"
+      },
+      {
+        "path": "/srv/models/ornith-1.5-122b/UD-Q3_K_XL/Ornith-1.5-122B-UD-Q3_K_XL-00003-of-00003.gguf",
+        "sha256": "1c4b52bbb1d45a21b5b7927429a5c80f264c688f2d14ed50ba0b6da0260d4028"
+      },
+      {
+        "path": "/srv/model-selection/polystrata-data/packs/ornith122-ud-q3_k_xl/tokenizer/chat_template.jinja",
+        "sha256": "9dd2fbd270feaa1fbef2d4f634d7887c9c506e3bde140f8e7351c8944e8fd235"
+      },
+      {
+        "path": "/srv/model-selection/polystrata-data/packs/ornith122-ud-q3_k_xl/tokenizer/merges.txt",
+        "sha256": "4ba698529766c7a2f5052083ea10cdf2485577f5237a332ee291054eb11e3332"
+      },
+      {
+        "path": "/srv/model-selection/polystrata-data/packs/ornith122-ud-q3_k_xl/tokenizer/token_type.json",
+        "sha256": "5088c8c298fc06af8382ddb3b76c888703ac2634e82263b97eedcc2ad202738b"
+      },
+      {
+        "path": "/srv/model-selection/polystrata-data/packs/ornith122-ud-q3_k_xl/tokenizer/tokenizer.json",
+        "sha256": "5c36e622a834c8b25a1dd69eaa28b9337d9fa849c480d13f098bf06d60319223"
+      },
+      {
+        "path": "/srv/model-selection/polystrata-data/packs/ornith122-ud-q3_k_xl/tokenizer/vocab.json",
+        "sha256": "4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/__init__.py",
+        "sha256": "124077374d3ca9a84e069365dcbf6c09faa25e2e6f4b11e4aaee06c24f81b74e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/appendlog.py",
+        "sha256": "54a99a3f8bc65d60c28e8ceef5969dbd0ac32a9c871ebe8d8a0850b510f76a31"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/cache_drop.py",
+        "sha256": "49dbc6e301f5f4005d7a30ebc8a0ea16a5df42a40e969aa93fc8c8df8711d618"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/commit_limit.py",
+        "sha256": "ee67c5cf47e9950a2d9f407a7e753d4f222c8af41236e31bd05d4b2649212044"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/cpu_affinity.py",
+        "sha256": "51d4b777173824e7cfd715d3baf11424d37912094a4c4ae00cba64c4c12781c2"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/expert_heat.py",
+        "sha256": "a88146be9533806ec17848c179d1df53e3021c99e8e1917af8704814b306399c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/fixtures/fake_sd_cli.py",
+        "sha256": "eeb1a1580e1f28e8b3b4d68179bc2a92117cad2b07c8c71dba92ef731441bcd5"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/frontend.py",
+        "sha256": "4b595f6144df3e9aceda38f86ff16a22ad36e6a0fa3e1139140874e087a6658f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/hy4_dialect.py",
+        "sha256": "51e9e2d27fef2bf7819127fd6a6f9fc6f3ebc8f48ec75e6522de4dfa8cca4263"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/hy4_kind.py",
+        "sha256": "dd6fea98e5f3c93fea3dd30789747faebd1120cadd9839029d28878e4b461580"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/images.py",
+        "sha256": "6964502ffdff1e6d2ea583c72e9c4478302b4beb423d5c7c5da4ba720ed01739"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/keepawake.py",
+        "sha256": "874d33da4aff553c12da2ded297a6856dce48e09877167f9c387b667cd7b060f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/lastrun.py",
+        "sha256": "26fe5ed0bd6f1d75e451c477f637f53675096c360894dd32279a8175599e8c07"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/launch_identity.py",
+        "sha256": "d00c717832154c6eb4fafab5e5106f46b4347f10198ffc0ad91ae4e85dfdd21e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/lifeline.py",
+        "sha256": "2d082fa9bf0984f260173b9bfc184dc206b39b317c7ef570fc79b14df5e6eb6a"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/loader_diag.py",
+        "sha256": "bcc91b73d37163dae7598c76c2029e7ae70bc8910179467bf0fdc5b9dde66480"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/logit_bias.py",
+        "sha256": "a914a2799246b4492b9b6f4252b6bb72f063aa713675084c5fa83f811ad10927"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/mcp.py",
+        "sha256": "5a9201c055c22c8978e9f9b1f77c7b2814194a9cb0cb7402e70f5d9b258a7806"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/mcp_fake_server.py",
+        "sha256": "ca5a87d4b086c2f4370d352bc6970aa00317906687fe0ea42d647cf541248595"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/model_gate.py",
+        "sha256": "467edc6931d0a738829d7e590aeaefa81af78cb8f374838d958d81e6ec4aa62d"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/models.py",
+        "sha256": "a18b3dd52da46b180944734a494e531fe2beaebc5e7571a5c039a1ef205e43e0"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/nonblocking_out.py",
+        "sha256": "05e3d46c38eeeaac4975591d4c2854d53db125f442e9fb6e5ac5529ade821c10"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/oomd_pacer.py",
+        "sha256": "7451933a26768b793104cbde089dba353bd38b0873f51f8f237ddff54daeadb8"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/owner_guard.py",
+        "sha256": "4a098c3315d5efb65f2a20a08c59fa57f24cae05ee7122e10cd82e594a00be45"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/prometheus.py",
+        "sha256": "e9d58c5af5c97d8841a769bc3f77c4f9ba6a13e0e3ba9b777d389bee3f738b03"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/ready.py",
+        "sha256": "2111cd019b9ba4e1287a9dbe64da3f0d49ea5698e3a7931189bc11ab3ac8dcfe"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/replicas.py",
+        "sha256": "a4ddf8089ccfb75a0ebf49b3865df8fbc73455834547be2a3b64b7b8b6840038"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/responses.py",
+        "sha256": "0da6d2a13d0e28bc7aa2efbd0b369a7fd2626f8ed0ea576de4d5fe058cb00f7e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/runconfig.py",
+        "sha256": "6acf4781b7bebfa74aa2ecf72a39d11bf265f61a667e78b35829abe47123c902"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/server.py",
+        "sha256": "1efcf4a672959900e3b51fc755da2596a6aea1fce134952e07a3a2e788ab12b9"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/server_parts/__init__.py",
+        "sha256": "bf2c1b8f3309f2f3a8748f57e9c19feac5bb6fbd98250e9d21e312413fd206cd"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/server_parts/anthropic_api.py",
+        "sha256": "a72bc84aa24010f9556a83269ee06563bfc10874e6f8a61500e8beb626cd5b56"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/server_parts/base.py",
+        "sha256": "c85ae3cd180be8004d1f61980aa72ffec0b7920faab61820cfa142704b0c1d2b"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/server_parts/core.py",
+        "sha256": "169e90a67a7f6e1bfa11ece178295e2253f6d74bca8b98c5b661a065ebe0a869"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/server_parts/end_tokens.py",
+        "sha256": "2ab6c70fd15b1af6a418f40fb5dfaa6985ff9993a60eca63749d96115764bd41"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/server_parts/engines.py",
+        "sha256": "876991524685e02d969f0607eea8ff1c442bce4121e00d54e0f07244906644b0"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/server_parts/http_api.py",
+        "sha256": "adc9be2ad1aac361174d91ed139743365f1c2b685287b214b1e14beca299454c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/server_parts/openai_api.py",
+        "sha256": "120d3fcfd267035488de853df70098c00f3f63f881cdd8e424f11bbb9e103e5e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/session_save_retry.py",
+        "sha256": "a474a0ae50fd22a24308298d5edfe9a47200bc7bdd0bae4f08957ed063a45977"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/split.py",
+        "sha256": "06033634aa82a6a37b9d0a2cde2362bf67db3ad24260de3c7a5b6ad9fd88b2c0"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/structured.py",
+        "sha256": "5502daeae3699246bf9d60ce18129a1390d7448ebc0c1c45ea70abede9fefe1f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/telemetry.py",
+        "sha256": "832dde91f74f5b91d9fabca3f4458cc54e78ad9c277b3dafa06672785afc4ab9"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/toolformat.py",
+        "sha256": "9cdf4bd482f83164d09d04e2a437979245c24e90eed802fdb0db01ea718e1283"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/webfiles.py",
+        "sha256": "9020eaa1dcad086631b615027d756c87d06f7afe8741b6c669efbe09625ec7c3"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/serve/winjob.py",
+        "sha256": "5a420215f1147c5d68048004c55699bae52e5c01ecf1894dfe8eb4ba5bb5925d"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/__init__.py",
+        "sha256": "dd58d6a3d9114e99918fbde562c88633f019ce683eb932254731c7aa9a4682b6"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/acquisition.py",
+        "sha256": "cf21a01ecdd82317cee06f6631d6341405eab8f8c01b89d81770910a29062e3f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/amd_four_card.py",
+        "sha256": "7e29b1b67e96fa979d62045dfb4b7e6dec6a8449ec955eb11a193ca2bd23302f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/arg_layers.py",
+        "sha256": "48de91bb61f2785649292044f90e812c381924a5b7b4f9411af460b745896488"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/atomic.py",
+        "sha256": "39ec0b180e6b256a6d129dd5ad9ae88fbbf27c1c1a082bf4e419f328e99babab"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/autotune.py",
+        "sha256": "dfe045e76ff3a67c1947e01f7e90e914624fbfec1d028ee4e0d3c8b7137053de"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/benchmarking.py",
+        "sha256": "97d0b61765ad88ecfdf8ef039f1d5faff2ef42ed9956d9c8b00c2ea5c551e514"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/calibration.py",
+        "sha256": "713abae851d3b2043a088002f1e16d52d182f9149e7ff9dcb7258a1f19b0331c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/calibration_jobs.py",
+        "sha256": "4d1236265d7ad3691f1011b1f2773017a5c1dbaa9b1c34abf39707309ceeb264"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/cfg_paths.py",
+        "sha256": "bace42d98efc152b9561fa5e83af3b5d0e95fe9c98687507be381dd055f4df34"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/cgroup_memory.py",
+        "sha256": "55e366a8ab5bf0c019a4c38503c822fbb744eba077c540e5481532b790cdfee6"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/childenv.py",
+        "sha256": "3518e23b81bb57f1f699cabfdd472990365af1e2493c77a0802f190a92de8821"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/components.py",
+        "sha256": "30c2e941be0b9e201da6ef680fb9426f8423137d11af8a05578c11f0b6f81012"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/control_paths.py",
+        "sha256": "8f4e7dcfd69bb779fed65bfb88098926831198d1bf99a50798bbf17a48c48790"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/default_context.py",
+        "sha256": "5395baf79be726d878201989c8c61adc744cfbf2e80e9a7915376aa5174fd5d2"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/discovery.py",
+        "sha256": "350c5c50fe54d1afcf383fe33e6ac2287c9e9905c682ef749a54056ff48d07a0"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/doctor.py",
+        "sha256": "43e3c3ccf90edb76a13cebd2e31beed783224e07bb55b70ada7b9536bace95dc"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/draft_layer.py",
+        "sha256": "6cce070e84d97fc81a03a53b7235e121018973ca220b81407cc5774fee202dc8"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/drafting.py",
+        "sha256": "728d5a9b5b2d8dce2cd961f177de2ba2ddde2a17c4402ad5376c1e5c9f1eb365"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/drafting_fetch.py",
+        "sha256": "19c6293b0b2d0c2a71eecc248855336fbd51f2bd4a102b4c3ca38cddfd327586"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/driver_floor.py",
+        "sha256": "7cb11a065d4c328911cc36fe9fe808efe47233408b1cd0fbe24e20e278182cf0"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/engine_component.py",
+        "sha256": "1ee3762f77996c3946f5678fa98db49041dd077d69cd74b22a0f47b37218c56f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/engine_library.py",
+        "sha256": "5ea47cfd638934ee0c6ffce03e7190eb886caa32dd81b1f991ea08f2866ade25"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/engine_update.py",
+        "sha256": "48eccba07f9c7dae327bee128473d636cdd317312081bb0a5ff8ff7656eb04be"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/feed.py",
+        "sha256": "127dcb54c04bf9e1f2f23f9b23af2e4cfdf7f318f8bfea6b574c54848c659c0b"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/feed_models.py",
+        "sha256": "55ec1d4b62c0050c87815c3265bbcc17722aad90e5cfc321b4f56c25f4753785"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/fit_label.py",
+        "sha256": "f541a776f39024165f8240d903c723626072d4a465add594aad5a6db89fa75f3"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/folder_use.py",
+        "sha256": "3d258be3053c07a3e40ae5ca4aa9829dad8e709126b84d0c2e396818fec41711"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/folders.py",
+        "sha256": "16ff1efe5c03abca963abfb8c212485c3fb2266127bf80b99641ef6077f518c9"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/gguf_preflight.py",
+        "sha256": "ed274eee2137af81f6468b7a51c7d80467adf777ffbb46d44d2854532b3325ac"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/gpu_fit.py",
+        "sha256": "33a0ea8121519000bc8b475c4eaf746f99b03e6f837654d5b61f65d8808b7d47"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/gpu_roles.py",
+        "sha256": "39989af3e22c3eb837a530e6ad8898fe3f45a3839bef158f6e28f7f744975e84"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/hipblaslt_tuning.py",
+        "sha256": "2e0cb2998d935d43181dd3be5b7183d2cca8a5fc96e2bf93be5d387346943496"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/hy4_family.py",
+        "sha256": "8019bc02ad1aa1bdd8a7d832b885e949467477ea050dd5332dc1a5736e54607a"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/hy4_fit.py",
+        "sha256": "231220c06989c774d37b0d34662e8ec03cf670cc88256fadf530fb20e5a2f883"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/intel_app.py",
+        "sha256": "48c2beb0103a93eafdd4ae80cfe5965e0347a7a3ecbcd30173d9a4a10cba6fd3"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/intel_spec.py",
+        "sha256": "93f1d359b2fa964ade7846d527ed1d2d6112e1726c032aa60457ce8f90c1cf0c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/journal.py",
+        "sha256": "03c08d8a03f4f42dea50b94cd3f7f608910cb4029a8adad6678c41a2ea818113"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/local_engine.py",
+        "sha256": "f0b62ec286e1a7995942cec0cc37c5b83ef6573bde31727a04735a8c2fcf3afd"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/longpath.py",
+        "sha256": "b254e3bbfa9dba96bc7535f4408a5d534fe7a7287c607287f96fad5ad3f857ac"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/loopback.py",
+        "sha256": "cf59409efd924d2bb97d06a884d608f0d189c42337d981fbe9296cbc9a5e074d"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/mac_fit.py",
+        "sha256": "fae618c48b48e2a515946ae5b939f4c55153bea2c3d4e4cee354b4989d4555f5"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/management.py",
+        "sha256": "47e638dbfd475a62b0fe0915b1d299e4c3aeb417e7ec1ce7823cf34c16112d84"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/models.py",
+        "sha256": "48d90bc93b9bcd3919012124da2e940166b2654f852df6f47e2c4f0518ffe52e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/models_move.py",
+        "sha256": "0ff916e1317c868310973c213cec3b6dbacdb7ba41adab58b961271175398278"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/native_helpers.py",
+        "sha256": "346a0e0316453d68ae3b882c34a7b60ac2f104f92badc09c1dfc5d6f1d109d93"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/netpolicy.py",
+        "sha256": "9ca865f8182287b477ab4084b9e4dc0212d765d968b5ba77034464c130608de0"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/offline.py",
+        "sha256": "76b975bda6d7e807167e3ad2cfc370201f3225dfe86c473edce3d66489180236"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/own_path_fit.py",
+        "sha256": "4d8e03fe554ebaf67b869ef8631d1cbeea4f23f5cda92896bd56fda98c5679a3"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/owner_transport.py",
+        "sha256": "53a77f3db1417833ab8d44c8d13f824c65e7628fca12b574ceafc28bc5d6a145"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/parentwatch.py",
+        "sha256": "7f58c4edeaaf931b1e4a120c8fdd95aa8efd4d433f1e4bd316f63673589dc1e1"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/paths.py",
+        "sha256": "ea21318fd9c532f78fe72554fc9287f9d592312563cb05d56ab1a81db522693c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/pictures.py",
+        "sha256": "231c6b2d3f8ee7aee717f653a58e3840cbd9cca7f85e04b6dcd0ddcf81c15ee0"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/posix_owner.py",
+        "sha256": "c793ddb6812e801834924e31c861298e0ac55094bc3c3592aea2f62caecda43c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/preset_marks.py",
+        "sha256": "2fb9ef26839017652f05c2a766518aec2e2546ae455bc2219b771e4188ab9fc2"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/presets.py",
+        "sha256": "ce859c9aeffd79ccc5558733b0e3b1aa8f40ad18f5abfe12ad4a7ebc42cc89e1"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/private_files.py",
+        "sha256": "79f1ff70629a5b62166ef0cf16bf9bc4a451990cd9c9e9d74c4740a2a6ddc586"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/procs.py",
+        "sha256": "1a626708aa7246b8953d7b08c8ce718d644ad5cdacaa8a6010e9ed01c99646c7"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/profiles.py",
+        "sha256": "fc8a13f3d42e1402957f9e33d4dfc47ee0d5ad86375ff0f97fec6491bd55894e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/progress_words.py",
+        "sha256": "b23bf8570c32f4fe77647792d62bdc6dadb8d9f6c45a647463122d9ae26e759c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/q36_types.py",
+        "sha256": "e84995b9e34cd13831bed15fb607c08541142fc5fefba5d7aa3ac60b82a07a42"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/reader_room.py",
+        "sha256": "50c7b609574f4deb013cc6e9122689e45312f8b879a1f76d9e94a1dce1cb225c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/readiness.py",
+        "sha256": "b43d5cde052c7c19333c391d6d4f8dd04582411a617eb5ca3b586ee68a61cb53"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/recipes.py",
+        "sha256": "ce1002f49d212fef733a48b269274cb6b776d730e791a5f020370ff1da95c366"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/replica_profile.py",
+        "sha256": "fd9ea8df27cf215051c5cfc3383837d3b3956d0ce0df758344791f7bc0f4a444"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/retired.py",
+        "sha256": "2efd04961d9a289101999e23aa683fc07b4d1b739f3bb68fda90c99960bac950"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/runtime.py",
+        "sha256": "a4b55d9052845a83609f7f74bc6748730571d42f5aba96f19f54b037809a172a"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/setup_config.py",
+        "sha256": "7e8b2aaa80e43f5f86012769e14f368a5e83e2777fc619fa6d195eb58d277e33"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/shape_engine.py",
+        "sha256": "8ec4ca7312298b4290f62e9e6fc414fce89ebf52b07fbf0e7fede178ac920980"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/signing.py",
+        "sha256": "79eccdf92d68492ac94d12b269c8e8e80f8ad914b992f23b738ebf9dedb21636"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/speed_switches.py",
+        "sha256": "3fb2cd7e668ff420bf0cd8f7d5c010d9487a8142ab6ac30611b81dab34e267b4"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/split_engine.py",
+        "sha256": "c54476d16e5f5be3ea4fd009e78b5b2a0d5a61a16b7e19fde86f7a8fb7babbb1"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/sysinfo.py",
+        "sha256": "4a9a2fe67422d9698e28e18a587401ba2af5cf71cfafb01472b76747756a4c27"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/targets.py",
+        "sha256": "851d67d47b8f8e5e612af9bc4652af1566a4ccbf47064b785b2bb541975d540c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/time_skip.py",
+        "sha256": "9cd6760f6d52deddaa4716e93102fe63751aa1a9244db316d97b2e480d12d5b4"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/tls.py",
+        "sha256": "85ea725c98cd8f2ac5eefa7e60567d41e76ed7c596fc9b212bd86c82f7c18249"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/transfer.py",
+        "sha256": "c9e2560388419583744041b2bfbc77238db8309f77f12f8360744c167c059411"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/tune_api.py",
+        "sha256": "111c6ab9b17035d152aa342ad25bb6a49dd125acea85d69abf307c0d1e84c593"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/tune_apply.py",
+        "sha256": "c5624d0a143aec5243357052cc3c94a7b7a76bcfa69d0aaa72bd6fad7540c9cb"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/tune_engine.py",
+        "sha256": "20f01cd173d1e54dac6a08d6683d7a3f3ceaed796294c5a092b2964a1867020e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/tune_history.py",
+        "sha256": "0aa00c2dd16d3949686057588caad742cd38233b015d213b5b4bb8c0a76d21f2"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/tune_knobs.py",
+        "sha256": "14e8ca33e2d2a509d16d4e60285089d70d12321bb19bbf881da7d876712a07d2"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/tune_machine.py",
+        "sha256": "311a8d456d8eefb09090294e15fe25966b7eda31da3893fdcfb1e25b76cb714f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/tune_report.py",
+        "sha256": "7126c0bf77cf7f531bc4340031217e1fc16fd124b7abce216cd934c2d08e7064"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/tune_session.py",
+        "sha256": "08ae8ce7649b7d0027c2fb099784acf51e6dff5391f5957ed46416375379dd06"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/tuning.py",
+        "sha256": "88946946f96fce7978bff72478818a6b76c045d6d9ff7ce758a61c3b5296353e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/uma_pool.py",
+        "sha256": "f6ca8f60baa64a97cb2ba6465dfd52e04cbb5ef9473062ac309e2baef951824c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/updater.py",
+        "sha256": "5c978ccddd5868bb9af6a4f67cb0fedae32acfa29174931ad776fba0f691688d"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/user_args.py",
+        "sha256": "b536b137d18fa5768f9cd9c4793aa1280f1a392b0394897db084b2186cc8d858"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/vision_reader.py",
+        "sha256": "3e8a53ad9863a24ba0191b3b1d4994756420b25a196386e46392aac24f725053"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/vram_fit.py",
+        "sha256": "e045847752efdeb1a7e71d1947a78320a0414565a2c1c1ab696a677ae72281d2"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/strata_control/winproc.py",
+        "sha256": "a2ceb64cd1b474f8920bcf29b8ee0c259a840a7890195ee29eb2299bd0a8913c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/_paths.py",
+        "sha256": "06f4a0f765dd027dab6e4cf0ebad0229cc28d0e3f89a360ad3d35865f8a281ae"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/ab_engine.py",
+        "sha256": "221fe1e8612637d08ccc4d8261bc8fdff6a19aa238fa4450c22de29a968285f4"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/agent_turns_bench.py",
+        "sha256": "784c1c36f49017aa47a0d4a4dfc73788800068b5486b31b9cf39784fab59007e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/batch_interleave_test.py",
+        "sha256": "bf023f77c7ee390c9e24e44f3d6d5585cf918a62945d60e77fe6bab0941b6ca2"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/batch_slot_park_test.py",
+        "sha256": "961b9772e725dcd14c3419d918a553cf311e11b3d786a69739e4ad27d21216ce"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/batch_test.py",
+        "sha256": "b1922cfec06b368f62f8ac3c20c8683483443c26ffa85d443c1aa98691881ffb"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/bench_eviction.py",
+        "sha256": "2a10455f68d4ad940b5d61d82051380c7ab97d957bc405fe3af63c615ebe952f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/build_standard_corpus.py",
+        "sha256": "88474f1201e699730f4a8cf2b62b6bb78467e054fb51c278fbea5a788dfe52a8"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/calibrate.py",
+        "sha256": "0ad6941c43846a594f4868afceb71459f04308923a11b01e3a690729d910ca89"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/canonical_xcheck.py",
+        "sha256": "526646b33ffc1db0b1f640008fc9920c9802ebbbe49225b41bbcfc517612928b"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/chat.py",
+        "sha256": "0300ed90168082d6db3d9512ec3951a8f54a938edbb15397986e96951d4f4d67"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/check_lookup_window_serve.py",
+        "sha256": "628b2b71812a1b4850556eca51f8d0e331fda8b838b808a071a2740558575e98"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/collect_profile_traces.py",
+        "sha256": "6ef6a974d0f7a81660514a0065df811f6edfa6f2234f286a3c5779aea84d1ae2"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/conftest.py",
+        "sha256": "cdc037a4814adbd1d7e06f6d572d0b85857d4a23754f77afe086ee79ea476690"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/conversation_cache_disabled.py",
+        "sha256": "910a280a2241eb2cdff720986b3fa0ba72397a9c035de77cde789559ca98be61"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/conversation_cache_growth.py",
+        "sha256": "14a76e3d5834c6910ee95f6bc64eaff788548fcfe99ecb79968a0199de6772fa"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/conversation_cache_http_smoke.py",
+        "sha256": "9bf46f8573d1bdee326184d933e9e22eb407c6e40a8ab9d3861b7b750d5af95f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/conversation_cache_isolation.py",
+        "sha256": "0c42dccfa59fc657186f5b1bfd56fe67a8f6f2aa6b3b22ea35e81f8ce3fa25ee"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/conversation_cache_parity.py",
+        "sha256": "b85a67810870aa4974e4d542e494e37004bda72117726addc04f0235272e9c8d"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/conversation_cache_soak.py",
+        "sha256": "094eab177a3eeaab5672735d8e7f81ffafec9e269d2bfced5726680c922a66e1"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/conversation_restore_speed.py",
+        "sha256": "2f54ea80c92dd40e5bbbc3c10d13aaec908073a0183edec0d514114dab4cc383"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/dflash2/check_metal_dump.py",
+        "sha256": "cf03901a1b951205acd2c9917946c69ade9d7e35e7f461c8944469e7d47d3eba"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/dflash2/dflash2_ref.py",
+        "sha256": "c1ced79077a7646f0fa68b6c930d29916fdb5374737858c0409d0ef829bab331"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/dflash2/mk_parity_case.py",
+        "sha256": "5066e3f3bb500f4cd3f80105fd4b391a941ac1a891ad0398547908494de42e26"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/dflash2/mk_prompts.py",
+        "sha256": "f7ca378c15192e184c3664759101c9c36b4f7ef8f54273226d6a88b8cc37d3eb"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/dflash2/mk_serve_scenario.py",
+        "sha256": "2a1d8b4e6f3c502d22d6c75dcd18e86308396b29448680af1de2d04a49968241"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/dflash2/orch.py",
+        "sha256": "80ad7bfcff7e6432c68ac4ae4f7f9594bcfcf86d61f41f9ca50e21c73134820c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/dflash2/q8test.py",
+        "sha256": "b967a9cff810578db0dbf21abb2b961ea47cfcce6d0485ba4da1ddaff7dea5cc"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/dflash2/run_all2.py",
+        "sha256": "6910d5ee00f40025e813387fce593c732fcc4eb3898b816a7ba846615b62b3b0"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/dflash2/run_eval.py",
+        "sha256": "36ca51ae46a59d1645510f6604b8a3c8c93bb7bb521b76c3d55628091035b0b6"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/dflash2/serve_test.py",
+        "sha256": "34a2bf76e7cb131503cfeb14d9040a1f20a5d78a60ec230a24564a6bfd5a1cc4"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/dflash2_pack.py",
+        "sha256": "5d6778218595caea070a96c3ccc99a798b77a6df6be76fe386cedfab4a57cf71"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/dgx_bench.py",
+        "sha256": "0335fb249df265171065fa9ca9eab283da2b094a01060d14f6e235248d9f7b06"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/draft_vocab.py",
+        "sha256": "7391d125e1aad7e3febc8630289bbb2e7301c3dc119dd1a06670b8402bb3f7a3"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/early_close_test.py",
+        "sha256": "225eebf0f3750d4f04f143578f4470db1d322aed73fd8f0837f08384fe4bcdd0"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/embd_bf16_pack.py",
+        "sha256": "26133a70efdfa55e79a3b13c954dda13f06c1abe4580a4d0eabf53a88987ef3d"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/exit_with_parent.py",
+        "sha256": "23692e9570d6378146caf7f71dc6364884282d8fe7246df99038e095499bfa7d"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/family_templates.py",
+        "sha256": "59e00111aa260d30a633e87a525e79b329150148b3992eaea53e23eb30ebdbca"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/feed_model_install_gate.py",
+        "sha256": "2ff074c9544746839ab1dfd02845a328323b4715c8f8d98a0fd4ea06d63b65a6"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/force_check.py",
+        "sha256": "b9af1d7814ca82d00a699fcd3ed26aef9bfca596a9e007337cf2df1001ccb25b"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/gen_quant_header.py",
+        "sha256": "019c6959785b7e07e08b5bf9510c282b36198ac11df54fc76fb58bf1993deff6"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/gen_strata_quant_tables.py",
+        "sha256": "59678f61700d83a0fb9ade7957fac1ba1f5e6b0c88bfeb7ac2208d57cbec54ab"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/gguf_reader.py",
+        "sha256": "c84a0f88c6c75a588cb7de74abd23b2e6387c92c58e088012aedef5bd3c6c431"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/gguf_writer.py",
+        "sha256": "cdcef57013ac98134ec410390b8b20afe4e538a6d646a23be648a007f8bc8fc9"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/glm_draft_fetch.py",
+        "sha256": "6925529085d3f071b64d72ca1ef9d939324a5b9c55efcf4f05e2efa4c5103694"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/hf_pin_fetch.py",
+        "sha256": "7170536237c43ff3983db75a94f075d3ccbe901ec166794fb5d7b14e0cba64b2"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/highlight.py",
+        "sha256": "b42f50f13f6ebe19a792abbc70c03e38168d770c364cb8e34721a4b2604c6c67"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/hip/bench_prefill.py",
+        "sha256": "b608275d3528938628d50dc09c1c3c6033383698e332e4183661c1c5cc1a3c23"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/hip/dll_closure.py",
+        "sha256": "35944b68cdb874a4ae20c78aff7cb698dd08845a3928a05c255df29365f4f4e2"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/hip/package_windows.py",
+        "sha256": "738533c3dae6a1f99a3f5de8e516a6b85e17eafb56ac79a36ac18b57842c464b"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/histogram_profile.py",
+        "sha256": "f54dfd4572a5f4cbf67c6ab0f8868564199bb124942ab1a4701c41a8f5a43384"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/hy4_mock_engine.py",
+        "sha256": "6ae55a53a7e87cfe8d9647b4bd8e3fc8317b1b402256c0b29e62f7e17ed45f9b"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/hy4_tokenizer.py",
+        "sha256": "f0a8030df4288d0c8e46326563f6121a9d27819caaf181d23a8c6880861da380"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/build_sd.py",
+        "sha256": "af3bb4690a4d1b716e9c7e1aaf2de4c0e921ad55f050e769a8de53b28f5bdb33"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/build_variant.py",
+        "sha256": "6ea1ac8f7afc290a0d7169882aa5e133cb0de596637a83ab890abdc7fc91f90c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/check_limits.py",
+        "sha256": "b5a35eef8d43f6e77e3ff7d92fa8652ff94034e5503cc92bc4d983262381265d"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/compare.py",
+        "sha256": "97ce00cbbada744988ee01a6f9aaad755ea372123aa90e5674db1ff3c448b818"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/diff_where.py",
+        "sha256": "f9efa601639ea5ed08aadf55abeaf925755d24df4935c349640000d400f8e501"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/dit_acc32_cases.py",
+        "sha256": "6ffff1288aa5d83897dc7fb454f46934a5c2127e52d96b5bd37dffa4f34ac923"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/dit_ref.py",
+        "sha256": "9039b1f05754270ee5af46c72f78ded2acb2ef7042a2b501fda685b048a9f91d"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/dit_replay.py",
+        "sha256": "862b0c89313a7e22ec52186c7dd1f92185c48ee24315a9cf0c7bd709caf3968e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/dit_replay2.py",
+        "sha256": "1f2603c5206826dddddd7466ed785b4f047c4b8de031b6a83a00565e96687a8d"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/dit_step_check.py",
+        "sha256": "3884aa69414e922f8d097dca788777c6cc4f6852b5d5fd3abff5665fe3cdd721"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/dl_models.py",
+        "sha256": "8445949ba78c3864b493d3f3e90b3ac3b6396425b19a30287889394d3d28bc7a"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/floor_table.py",
+        "sha256": "01a09208153340abba38c6d22a7213fe09ed6bc6316505ce930fe4ca306dd1ba"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/limits.py",
+        "sha256": "30a4e26f7ec90f0ee9cceef3c664a1ae30953a19ac82f6f501f1fbad277149e1"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/noise/make_sin_exceptions.py",
+        "sha256": "7d8e96835c61a73fd7f1d8e362907d09ce846b958de4890ca34f3b5b5a659d7e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/noise/make_tables.py",
+        "sha256": "8d9c163640bfc3b2eed15bed49d4df94c6c01720b8f9ae0343b8bb0490e432e1"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/png_pixels.py",
+        "sha256": "42a03e3282bd946894df93a95094ee14541c01b95adb366d1ba55fbd9b16128c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/run_set.py",
+        "sha256": "dbe2b7178f22e21bf01d4a6234fbc636c533449479d81ad5e919ea61cc858b4f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/run_strata_image.py",
+        "sha256": "efe1004f9d012e5bc0a9d543ab7e7f8993034e57b0b550f25611612f058ceb36"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/sampler_ref.py",
+        "sha256": "25d48dcecd35e8ab16a6d02dcf99c68ba0960339aa74cebb2ec1dc7d58689272"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/speed_table.py",
+        "sha256": "1e4224e020764d5d372ba275c6774c59033dc2ca4efa2963bf44265813d2b68b"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/stage_cmp.py",
+        "sha256": "f96614df905b39388c7696a901c09c8fd26eb2fca7c0f7825a436130c7020347"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/stage_hooks.py",
+        "sha256": "12270f52e3664721e4e98c80e0ee1a4424034b37a5d115e40215094c0c8b1949"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/summarize.py",
+        "sha256": "168540671844ec4956b710de9badb3cc27fe208430216a711faf8eb4388a6957"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/te_ref.py",
+        "sha256": "43e604eed4a73260409e711e516a117c56a90181a892988e5722c72606f78ce0"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/te_tok_cases.py",
+        "sha256": "04f1b8765509df5525c04cf1f60c8de7c6658c51aab21cb455af1ed69f9fda90"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/te_tok_collect.py",
+        "sha256": "e3ecc69b185defdea6ee6e230ec1efc0156464f72470cf3787aa51db85d7b67a"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/te_tok_tables.py",
+        "sha256": "b952af87e12150d7ea0b09a2a0d0022423c936d47fc672d7da2a8c1674369cd4"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/vae_decode_set.py",
+        "sha256": "eee681114c1e0b35adbacf3546d15e8e3e96aa8ea8f5dfc32fa1823f01caf01e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/vae_identity.py",
+        "sha256": "5133f3e07b278b0f9a520c5173c52f9008eaf0afa7f77656f1f91624fcc64bfb"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/gate/vae_ref.py",
+        "sha256": "e3d621a2f83a36d2e1f94fbc60d5d59a476ba17f044bf06c03002b9b32f69686"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/install.py",
+        "sha256": "008217e865da5a4b4e96f12d31918ced667e65445bc3caecbbba739188e81414"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/qimage.py",
+        "sha256": "f14085d2b6b3d03861c235674d8970dbe0118e05e53a9b47d6966fefd6a21341"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/sdcpp_dit/apply.py",
+        "sha256": "b346342abd273d83ce6a80830dcceb81195a7dc1005fc42b0a4d043f5c42c172"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/sdcpp_native/apply.py",
+        "sha256": "41f23400092b287845a2c3034d1dbe25a2ef986a746f0c27ec69b10dba183783"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/sdcpp_noise/apply.py",
+        "sha256": "787cd56a54ae4ebfaf25f507169b3e314b279df75269a97bc23c0f5cd80edfd3"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/image/sdcpp_vae/apply.py",
+        "sha256": "32b5e0e9591fa260e8db5318db218d929be771c96ff0e912323200d141deaa7f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/iq_fixture.py",
+        "sha256": "ad6497b206f98767e809fbfa96ac04d6864b030221069d60b86b1703bea3457e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/iq_pack.py",
+        "sha256": "95e04b4a1f6a16e4ad5d1f13b4ecad0005a4fd22e9fc9a357fe1666922b8950d"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/kv_agree.py",
+        "sha256": "8968366c580103be7bf3c2155d3c1374067848d88a1f400ba7a9f6f84a0b4e29"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/logit_bias_english_example.py",
+        "sha256": "e8918427adee4602ebbba71d144410aa72b3919501b867d59ad49719f922aeee"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/logits_dump.py",
+        "sha256": "6088bae58e7c78bda7348d39022aff065c88e5c7d163e0829d9647d4bf9c1732"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/make_poly_release.py",
+        "sha256": "a7fc51449f98239866a0a4a5d2a6ae79d1c030836868a75a84df42ab4aed511f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/make_profile.py",
+        "sha256": "58670a9f648cb030111c5fca24903e0bb0eda2174526bcd54fc79efce22abd27"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/make_profile_mix.py",
+        "sha256": "d5f75968bee72c838169c87f4708384e5e7f0d5cb731d4298da1a7a1485965fb"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/metal_poly_setup.py",
+        "sha256": "a968ce17864c9e0d31d3f2e4467203437221f6ac868a7b40e8307afd20ce9e61"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/minimal_cli_smoke.py",
+        "sha256": "6ef931178821a2be8fa415f40d8350a2558886c74f1bc3f737f9f1f4febcbb08"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/minimal_server_smoke.py",
+        "sha256": "fb55913c9a364743afd31086bbee7b4bf77aca43410984876f4562c120f23884"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/monitor_soak.py",
+        "sha256": "9f31d49b86eaef4d7be6e0b6b792a18da80d5176a25da8756bec6b16158b44c1"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/mtp_fetch.py",
+        "sha256": "44278744c746173f5c9451c20b0206359f8258c79b511741c4577a4519e36562"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/mtp_pack.py",
+        "sha256": "73c9e63db54558214eb0bacf05d2074bbe9ed253d7a5f56c6f03717bde177b77"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/mtp_rt.py",
+        "sha256": "5c376229f56f3a62c454e4fdf1fa262f23a56da31ba4f3d26bb1a19d11a53c41"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/needle_bench.py",
+        "sha256": "a4facf1f78b6c0040b7781e3cf164e7827b64f1655aaafeeda4c75054202dfa0"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/nvfp4_convert.py",
+        "sha256": "d581a827318505899d080231b117d9a96801b72f9050882cde3803d5c9ee2e5f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/nvfp4_local_pack.py",
+        "sha256": "6103ee6f60b3bedc5fe1e412ead8bdc97511904c9e27f5f2d3780a523cbfffbd"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/nvfp4_verify.py",
+        "sha256": "4450ebf5300fb79428456404900851b0638ed5c4524b870975b50e4817ae2637"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/nvfp4_verify_gguf.py",
+        "sha256": "72e3c33dbf32c543a57c890870a8386148d48c8d2e75148cc5594c9c47e7387c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/pack_index.py",
+        "sha256": "df27fe23dcf6750250976e564a97bd82aa75ee8363db70ee91c2099e1639803d"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/pack_layer.py",
+        "sha256": "af65d6615edcb740129e0eb41fcbd017e1e24acc2dbc9f2cbf21566d2c3daf8f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/par/both.py",
+        "sha256": "2d25a0bdd62149b4da535977e51fa9f071c2f867f8c742e322c0af21ba98a775"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/par/cmp_texts.py",
+        "sha256": "10b08a15c6e3138db2b230747291490b91ad7cb7e7fa4d269db3427d4697a6d8"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/par/e00.py",
+        "sha256": "3f9917fd1f36fb37bbef03d287919bf3b364ec6a0439fd892aaff2700905b558"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/par/kl_logits.py",
+        "sha256": "eb6e15e96d423633abf3cdacdbc5b73ad66fa00ed6dc69a8edd0c862171d7d0c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/par/my_load.py",
+        "sha256": "e41398018ecc1efeaf5233211318507fad3c1f5a7c1322aa5abe36e23ee91120"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/par/recon.py",
+        "sha256": "17f6695cd6a7a40feb93fab5c1cf82cd3e8be3f2e0a5f89eb127bbc252d21504"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/par/recon3.py",
+        "sha256": "0b02655fa15fc035d8431f1d6a81a6c6a4fbc646b3657baec03dc8e31194f775"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/par/sweep.py",
+        "sha256": "3424e025012522b5a2be6be1b1d2e4b6a59a9e2b9ff7bbfbc4911599d172c77b"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/par_analyze.py",
+        "sha256": "d9c24929566d0ddae9f6e38700f870b730c0f58313535041a468bcd0e9cdebea"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/par_load.py",
+        "sha256": "c724626150b4ba34039445f62bf2a6feaa01165317ae4ec5edccd9c415cb5aee"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/par_run.py",
+        "sha256": "18bbf7ed6afe983f6c3fcaffb6e00b50b619bc89e99619594476b22b59ce8beb"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/park_skip_test.py",
+        "sha256": "69eb2a9ad71806a148780d11010505af4c52b0e215df4dde1c1fbfa4fcf18611"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/parking_test.py",
+        "sha256": "f69a30ce0c8f93b7cc7275561b1938d4963222888dbe8ea1a7fb51a7881531ec"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/piped_read_join_bench.py",
+        "sha256": "3fd153102a13eaaf51a7dcab6d1acf6f8f6d1640591eafa75d60e9dfaa364e18"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/ple_fp8_pack.py",
+        "sha256": "6f7a2327ffafa435ff88611167362273399fd77a057efc8e669240e3c06a9419"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/polystrata_names.py",
+        "sha256": "e792c70c53139077464816730ca28830b2057204166e6a64634aedc48e6c3217"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/portable_monitor_pty_smoke.py",
+        "sha256": "28348e9da9dcc2fd30011425baee5bf963454f7aa2ee32bfef6cb7723387da5e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/portable_monitor_smoke.py",
+        "sha256": "58d7e45dee6bc2ac7e48792fa767494919888d781da98ffeddfb2fabfac2bf33"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/q4geo_synth.py",
+        "sha256": "2f1513ec3267c51a7654e123d4c8341cefa7a9788694374286b0a99a2922357d"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/q8_dense_gguf.py",
+        "sha256": "d0c0085c5d6cf37829851b3d4b022ba4eec95b8ba447238e16c84517c4fbc8a1"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/quant_formats.py",
+        "sha256": "4dd18013cd02481ec8eb70e7f4d3129ffee95eccd80fb050627ac96a17e16dc6"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/quant_quality.py",
+        "sha256": "a0cfadbe563df9b77176086068661ce4dbd4a29d5bed1078c0e4ebb5acbb5c43"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/quantscope.py",
+        "sha256": "bda0d30d490f60849a8c8bf9fdd7e7b9505289be8e51bacbe7d424fbc9dad88f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/compare_dumps.py",
+        "sha256": "3619af448681f921b49ed7b1db8bebb7562a79aead5d83f0299eff8312263dd0"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/kl.py",
+        "sha256": "b79ebc0916d863b03eecf673cfc3f8b60615025f5a3cabc54278f1e243cb6ad4"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/make_big_picture.py",
+        "sha256": "c838cfa583f9bce256124cdf5f658997b3428b1a7cb21b91cbf798afa22381f6"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/parity.py",
+        "sha256": "3fef6046f36a6531fc57d255b50573b1138175df0b18d456a5117b6b2745240f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_batch_gate.py",
+        "sha256": "2b86d8de48d9041dbcd5708a6230e713ad149425dffae19dc0379808c23d5f79"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_cmp_gate.py",
+        "sha256": "c261edfdacb7dcbabf677664518bf22aa20f023720d3dad8a97164007350ca2b"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_harness.py",
+        "sha256": "e0379a4215030ee4cebc8d540511a9d1bbea23f802fa63952e110164b1e714f9"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_interleave_probe.py",
+        "sha256": "7574c6bf0749bfa5ee0c99cbc1c5a526ec6e7abc542a9c4d8e54a916ebad96bb"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_lgcmp.py",
+        "sha256": "e6fa99c775d3f4877842c5d665267687d1f8215eb3d278fd7d7d101bc16b906d"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_multilingual_prompts.py",
+        "sha256": "9ec6ccd79521549f40148bb41a16fb4a119b44948b0bbb41a2ab8d0aac1d6e14"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_par_bench.py",
+        "sha256": "308e33c5457ddd6fffd629b7ffb7e7a21ff773460c09022bdaecb1b90700a905"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_proto_edge.py",
+        "sha256": "f74e0665cd7800f068f12afb70a41371a0404735eb08ec5cbbe2cea891da7d15"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_serve_handoff.py",
+        "sha256": "7e84696d02c846bdb9880dd524423d4085372f972bec356609b1e705e56e656c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_serve_par.py",
+        "sha256": "2561bd35f52995479ad10c0e95a2367a9bb40668c58400e16d16a647aa231c94"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_solo_gate.py",
+        "sha256": "649a34a250d10da4b94cf8bfcc55d19db36a10c8328b6c9830eca52643422132"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_venc.py",
+        "sha256": "eb3b61dfeeb2698940da1cc9cac78649c637048a452f5a66ef732a96a57e4889"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_vision_cmp.py",
+        "sha256": "ebd5fcdaee2998e7f846143ff3fcfb482a60dc4c3c6a80d7777be2d60342a74c"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_vision_proto.py",
+        "sha256": "80229ff0f3bf37867ffa59c26b5c979dc397f5693941d68fcb9531c0abf103f1"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_vision_serve.py",
+        "sha256": "9c1c1ecfc5457d0da2c4263245714526ce0b3c4df17ae11c1925a177a2449cd2"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen35/q36_vram_refusal.py",
+        "sha256": "0a16959b3d35be33ba7e2b9b20b1169ace6bdb4001562143384da9443f61aa94"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/qwen4_intake.py",
+        "sha256": "7e9fc742e820e35c5042c349c1507d1792763b9b045223f37e5bc252ad79c551"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/replay_cache_policy.py",
+        "sha256": "37227e86f94ab3996c0f7a39f67b19ef0395b926e3c3c23fd5314308d464392a"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/research_run.py",
+        "sha256": "79a55c53f9caa08c0d68bfd98d8c2a2fa5a837f073dc28a1f55d459f10e4d772"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/serve_load.py",
+        "sha256": "bf97e79f14835cf2260cbd5150d59e910047f7d05fe900bd955f53f2a6f4e75b"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/slot_read_test.py",
+        "sha256": "47a0ff2407f4dc66080b66d37f3a28466cd321a7b6cdb6194f2c89efab558ba3"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/split_serve_check.py",
+        "sha256": "17f2e3587651f5593d451a8d4263ed79fe517694e312d68f6d14bbaf835cdc24"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/strata_bench.py",
+        "sha256": "ab04904640477048dc4a8f92a2c946b9c733a569c322835c5e76dcbf6373115f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/strata_gguf.py",
+        "sha256": "f87ff8fedf030a0c7e4a36fef3c7b43295af90a8abda1f2d72f3a162fa202f42"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/strata_inspect.py",
+        "sha256": "ef9cb120f78f7c614ae7646801e19b8486d296bae086d6f178ef9dbffff11928"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/strata_mcp.py",
+        "sha256": "9d8f1211ddbadd3dd8fce9965dbbfee99faa86770c45b27d786ca3114ff2bdbf"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/strata_pack.py",
+        "sha256": "53fd448abe3ee45a281ad215cf9adefb5d99856fe9ae4ab68d334485b609cb37"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/strata_quant_tables.py",
+        "sha256": "e2393f86a98696a11fa8365635653709af2627732030f65a94629053b56b95b3"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/strata_quants.py",
+        "sha256": "cef7090df6b0eb97467347360dc6417df83ce34e073dd95ac4f328814a68c12a"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/strata_tokenizer.py",
+        "sha256": "e04dd14b841d18fc07d089ad844691172ed5066bfebcd127868f5387c88b9dc8"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/tqenc.py",
+        "sha256": "7d828d54ba6d1d21fb05ef9acc24860895e1fd6905d70d69d5da8464af541df5"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/tqp_fixtures.py",
+        "sha256": "126adfcf70044128273fbe3a21a5f99bdbfb863689ab69ff6648ab8fc07d0712"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/tqp_ref.py",
+        "sha256": "2e6e5f8b4b5f3fb043e0cbe15c4737bcfa685782ce7897577e48ec46eda397c7"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/blockldl.py",
+        "sha256": "91a4b0ad40a9f8a5f81410f68e65ea082aa4942ee9a3a11b11df18d48d834f6e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/build_swap.py",
+        "sha256": "c83aea8f4d5cf279680c9f32d0cf1acce4d7a83041f705a5df06aa0c8c3b3175"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/conftest.py",
+        "sha256": "f2add1c31ac108b9c5e92d287343558ec636fd931f8f087996e7fade190aee79"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/fetch_orig.py",
+        "sha256": "b72705b4ac14b6b924cadf579c2cbf04a7de33738a55ae80034f9d037aa73c8e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/gyro_column_profile.py",
+        "sha256": "2be08939caa677e0c362ba3243dd742cd79848207f56f19050d0f803eb27b9d8"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/gyro_error_profile.py",
+        "sha256": "d6b20c907c3113152f993f6c44c7e63dd41b5b8035af434db474012867f7cb76"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/gyro_reencode.py",
+        "sha256": "14dc19002534cbaf8b33084eb5034c93689c6eeb413a4f554182c1ae4488e83d"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/gyro_vs_original.py",
+        "sha256": "8ee568832fe52e66b1f8bd57a569968af6659b2aae91eb8d1997e3efa85cce94"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/hf_slice.py",
+        "sha256": "178314882c214dc0c9f25300eb12acd80941656a76b9c67e6e9c902e8b567fef"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/make_corpus.py",
+        "sha256": "04a493a5ce9eb366516bf82b8a9b482963e55c5508efd28544854b8a834a34e8"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/merge_dumps.py",
+        "sha256": "be99d3562f4905007919ce2d670d20984e9b155fb64c5f8ed0384c2ef51c5141"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/pilot.py",
+        "sha256": "b9293029f2aeee6fe496fde623f318be7ea56c7c52befdfdfd23d0865ba5bf67"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/pilot_summary.py",
+        "sha256": "7d89126236fb738139dde59fb7bd8e6742a77596cd6b31183946c09baebee1b1"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/proxy_diag_error.py",
+        "sha256": "40be6e59a593814fdd4f8198a188bc72a0150664627639504731dc51f7e02592"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/proxy_ldl.py",
+        "sha256": "881caf8c5e89db39f827ceec563ca13b9f62ecd3dfb1e627f51211004ba541f1"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/run_parts.py",
+        "sha256": "f20a1993970761a9aa38587416a2b611151a7ac7defdda7a460b8d7d487d4e94"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/sanity_greedy.py",
+        "sha256": "6f958957cda27dd363d3664d66a3f493af3c08e8026eec0b38fe073ed23d0c97"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/trellis/swap_compare.py",
+        "sha256": "06856271ed74b2c69bae82a52d5413d1450c39cb13f6b694b8ec35f5da536743"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/unsloth_v31_fixture.py",
+        "sha256": "3bdece7bf66cc7ad8d7ef272566e981c365440857307807c47e5ccf84471b470"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/vision/own/answers_gate.py",
+        "sha256": "36c273b63d14d69457dba6258eb0961389b3bcd5e5107ba7e347ab6bfcd8d8e3"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/vision/own/answers_q36.py",
+        "sha256": "72c80c03549981f1867ddb3003ae87448ff2f87f847fcbb71059a2429da1356f"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/vision/own/bench_enc.py",
+        "sha256": "939906479fa64c386346a6f56db3bbd39eb63b3b83b7b1a32f54f0314c3ae146"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/vision/own/check_floor_isa.py",
+        "sha256": "21229eaa4d08af892df733e76256f2b5a2eba4cb43dab30c4aa3a49618a0b002"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/vision/own/compare_towers.py",
+        "sha256": "5c13e84f47c226ad9a63fb0f208622a8a528f894750fdea548d1a67dc12ce005"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/vision/own/gate_gpu.py",
+        "sha256": "f81c5144c6ef9040789842d29c0c4be5b1781a0ead3b40d0983b22ba4cc631a3"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/vision/own/make_sve.py",
+        "sha256": "c94eba06c296d3766f968d51f9407a0486f038971532eb7f92e99fd24b6c6347"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/vision/own/make_test_images.py",
+        "sha256": "ac9695b01622cec060caf2a1f1ea159fa87fe45fc7d669bdf4c8d34e1ce0a20e"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/vision/own/speed_pairs.py",
+        "sha256": "eb262d9c56f3c253f9423b45dda3c8ef5f451d3a2cb627d2cd90177d4e86e4ba"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/tools/web_i18n.py",
+        "sha256": "c24217d20400d8719c341ddb92b95f033b056a8b0a36d5191a0d714bff93b745"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/.venv/lib/python3.14/site-packages/nvidia/cu13/lib/libcublas.so.13",
+        "sha256": "1d5f1452af53a0b1cf36bc7d8116d2a22a5f2cffbaa8fca25a1b70360a2e8d7a"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/.venv/lib/python3.14/site-packages/nvidia/cu13/lib/libcublasLt.so.13",
+        "sha256": "4c15f403ac2a8040a3291d07f6c351b5c1f730b45f2ea41f302e415e9600655b"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/.venv/lib/python3.14/site-packages/nvidia/cu13/lib/libcudart.so.13",
+        "sha256": "96c42e418cec19054186b9429c321603cc190bf26a18104e19408117a2a817b0"
+      },
+      {
+        "path": "/srv/model-selection/runtimes/PolyStrata/terminal/.venv/lib/python3.14/site-packages/nvidia/cu13/lib/libnvblas.so.13",
+        "sha256": "5a4583036d9c7b6a61252a63cc55c6f8826e5c44b71add382ed53d622b1bfbce"
+      }
+    ],
+    "file_pin_verifier": "/usr/bin/gnusha256sum"
+  },
+  "artifact": "/srv/models/ornith-1.5-122b/UD-Q3_K_XL/Ornith-1.5-122B-UD-Q3_K_XL-00001-of-00003.gguf",
+  "artifact_sha256": "d8a23c487741fdac7026e10013fa8e320502cf01048a2333b2db8ba2a9f74fe5",
+  "artifact_verify_seconds": 900,
+  "startup_seconds": 300,
+  "drain_seconds": 1200,
+  "stop_seconds": 60,
+  "inference_seconds": 1200
+}

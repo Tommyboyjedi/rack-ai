@@ -52,6 +52,9 @@ pub fn validate(p: &Profile) -> Result<(), String> {
     {
         return Err("strata requires pinned launch and chat_completions only".into());
     }
+    if p.backend == Backend::Polystrata {
+        crate::polystrata_ready::validate_profile(p)?;
+    }
     if let Some(launch) = &p.launch {
         if p.driver == Driver::Docker {
             return Err("launch controls require systemd or fixture".into());

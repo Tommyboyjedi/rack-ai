@@ -10,6 +10,10 @@ from strata_http import AdapterSurface
 from strata_vision import VisionConfiguration
 
 
+MIB = 1024 * 1024
+MAX_SCOPED_BODY_MIB = 32
+
+
 def configure(arguments):
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--runtime-root", required=True, type=Path)
@@ -32,6 +36,9 @@ def configure(arguments):
         raise ValueError("independent workers and lifecycle controls are not supported")
     if "--layer-split" not in config.get("args", []):
         raise ValueError("the prepared two-device layer split is required")
+    body_mib = config.get("rackai_max_body_mib", 1)
+    if type(body_mib) is not int or not 1 <= body_mib <= MAX_SCOPED_BODY_MIB:
+        raise ValueError("RackAI request body limit must be an integer from 1 to 32 MiB")
     VisionConfiguration.validate(config)
     sys.path[:0] = [str(root), str(root / "tools")]
     runtime = importlib.import_module("serve.server")
@@ -40,7 +47,7 @@ def configure(arguments):
         raise ValueError("qualified context accounting and JSON Schema validation are required")
     if config.get("vision"):
         VisionConfiguration.install(runtime)
-    runtime.body_limit = lambda: 1024 * 1024
+    runtime.body_limit = lambda: body_mib * MIB
     AdapterSurface(runtime, config_path).install()
     sys.argv = [sys.argv[0], "--config", str(config_path), *remaining]
     return runtime

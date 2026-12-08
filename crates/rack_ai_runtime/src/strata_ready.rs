@@ -66,7 +66,7 @@ pub fn ready(config: &Config, demand: &Demand) -> Result<(), String> {
     Ok(())
 }
 
-fn read(client: &Client, address: (&str, &str)) -> Result<Value, String> {
+pub(crate) fn read(client: &Client, address: (&str, &str)) -> Result<Value, String> {
     let response = client
         .get(format!("{}{}", address.0.trim_end_matches('/'), address.1))
         .send()
@@ -85,7 +85,7 @@ fn read(client: &Client, address: (&str, &str)) -> Result<Value, String> {
     serde_json::from_slice(&bytes).map_err(|_| "strata_readiness_invalid_json".into())
 }
 
-fn status_client() -> Result<Client, String> {
+pub(crate) fn status_client() -> Result<Client, String> {
     Client::builder()
         .connect_timeout(Duration::from_secs(1))
         .timeout(Duration::from_secs(2))
@@ -112,7 +112,7 @@ pub(crate) fn idle(config: &Config, demand: &Demand) -> Result<bool, String> {
     Ok(engine_idle(&slots, &status))
 }
 
-fn engine_idle(slots: &Value, status: &Value) -> bool {
+pub(crate) fn engine_idle(slots: &Value, status: &Value) -> bool {
     status["loaded"] == true
         && status["concurrency"]["serving"].as_u64() == Some(1)
         && status["activity"]["in_flight"].as_u64() == Some(0)

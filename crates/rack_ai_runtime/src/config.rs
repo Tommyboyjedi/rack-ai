@@ -8,6 +8,7 @@ pub enum Backend {
     Vllm,
     LlamaCpp,
     Strata,
+    Polystrata,
     Comfyui,
     Chatterbox,
     Ninfer,

@@ -117,3 +117,5 @@ mod workspace_call_scope;
 mod reserved_execution;
 
 pub mod sandbox_tcp_bridge;
+
+mod authority_lock_metrics;

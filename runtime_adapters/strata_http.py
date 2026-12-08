@@ -8,7 +8,6 @@ from strata_guard import ActivationGuard
 from strata_images import InputMessages
 from strata_status import RuntimeStatus
 
-MAX_BODY_BYTES = 1024 * 1024
 GET_PATHS = frozenset(("/health", "/v1/models", "/props", "/slots", "/metrics", "/v1/status"))
 
 
@@ -73,7 +72,7 @@ class AdapterSurface:
             return
         try:
             body = instance._body()
-            if len(body) > MAX_BODY_BYTES:
+            if len(body) > self.runtime.body_limit():
                 instance._json(413, {"error": {"message": "request body too large"}})
                 return
             result = counter.count(json.loads(body))
