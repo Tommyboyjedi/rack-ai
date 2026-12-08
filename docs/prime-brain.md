@@ -12,7 +12,9 @@ profile and MTP sidecar under `/srv/models/strata`. The adapter starts the
 absolute engine path in offline mode. It uses a single text slot, INT8 KV,
 131072 GPU-resident KV cells, a 4096-token prefill chunk, auto expert cache,
 512 MiB VRAM reserve, 13056 MiB conversation cache and three MTP draft tokens
-with a minimum probability of 0.5.
+with a minimum probability of 0.5. The selected benchmark's launch log records
+13312 MiB for the conversation cache. The production profile uses the
+operator-specified 13056 MiB value.
 
 RackAI supplies the GPU UUIDs in profile order. CUDA0 is physical GPU 2
 (RTX 4060 Ti, layers 0–17), and CUDA1 is physical GPU 0 (RTX 4080 SUPER,
@@ -39,10 +41,12 @@ from the already installed
 `regex/` directory, excluding bytecode. The adapter uses its own copy.
 
 Append the profile to the operator-owned runtime configuration while preserving
-the existing entries. The source profile starts unqualified. The operator
-enables it for controlled qualification and retains the activation and smoke
-evidence. Validate the resulting runtime configuration with
-`rack_ai_runtime validate`. Use the existing Bridge switch operation to verify
-discovery, acquisition, a bounded Chat Completions response and release before
-changing the default. Keep the prior selection, unit configuration and runtime
-release available for rollback.
+the existing entries and validate it with `rack_ai_runtime validate`.
+Use the existing qualification principal to acquire the unqualified profile
+in an idle maintenance window. Record loaded model and context, physical GPU
+placement, a short streamed completion and verified cleanup. Attach the
+qualification evidence before promoting the live profile to qualified.
+Then use the normal Bridge switch operation to verify discovery, acquisition,
+a bounded Chat Completions response and release. Keep the prior selection,
+unit configuration and runtime release available for rollback before making
+Prime-Brain the default.
