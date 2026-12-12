@@ -30,8 +30,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         pass
 
     def reply(self, value):
-        data = json.dumps(value).encode()
+        self.reply_bytes(json.dumps(value).encode(), 'application/json')
+
+    def reply_bytes(self, data, content_type):
         self.send_response(200)
+        self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(data)))
         self.end_headers()
         self.wfile.write(data)
@@ -50,6 +53,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         time.sleep(control().get('delay', 0))
         if control().get('uncertain'):
             self.connection.close()
+            return
+        if wire_path := control().get('wire_response'):
+            content_type = 'text/event-stream' if request.get('stream') else 'application/json'
+            self.reply_bytes(Path(wire_path).read_bytes(), content_type)
+            event('complete')
             return
         if control().get('response') is not None:
             self.reply(control()['response']);event('complete');return

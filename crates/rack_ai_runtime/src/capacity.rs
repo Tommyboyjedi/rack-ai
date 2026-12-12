@@ -9,6 +9,7 @@ use serde::Deserialize;
 pub const API_REQUEST_BODY_BYTES: u64 = 1024 * 1024;
 const CONTROL_COMPLETION_HEADROOM_BYTES: u64 = 64 * 1024;
 const PAYLOAD_COMPLETION_HEADROOM_BYTES: u64 = 64 * 1024;
+const MAX_INFERENCE_RESPONSE_BYTES: u64 = 32 * 1024 * 1024;
 
 #[derive(Clone, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -59,7 +60,7 @@ impl Limits {
             || self.max_gateway_waiters > 128
             || self.max_wait_seconds == 0
             || self.max_wait_seconds > 86400
-            || !(1024..=4 * 1024 * 1024).contains(&self.max_response_bytes)
+            || !(1024..=MAX_INFERENCE_RESPONSE_BYTES).contains(&self.max_response_bytes)
             || !(256 * 1024..=30 * 1024 * 1024).contains(&self.retention_admission_bytes)
             || !(64 * 1024..=30 * 1024 * 1024).contains(&self.terminal_evidence_bytes)
         {
@@ -261,16 +262,14 @@ pub fn diagnostic(mut error: String) -> String {
 mod tests {
     use super::*;
     #[test]
-    fn runtime_response_budget_baseline_is_three_mib() {
-        const BASELINE: u64 = 3 * 1024 * 1024;
-        assert_eq!(Limits::default().max_response_bytes, BASELINE);
+    fn response_budget_defaults_to_three_mib_and_accepts_the_deployment_example() {
+        assert_eq!(Limits::default().max_response_bytes, 3 * 1024 * 1024);
         let example: serde_json::Value =
             serde_json::from_str(include_str!("../../../config/runtime/config.example.json"))
                 .unwrap();
-        assert_eq!(
-            example["limits"]["max_response_bytes"].as_u64(),
-            Some(BASELINE)
-        );
+        let limits: Limits = serde_json::from_value(example["limits"].clone()).unwrap();
+        assert_eq!(limits.max_response_bytes, 33_554_432);
+        assert!(limits.validate().is_ok());
     }
 
     #[test]
@@ -282,7 +281,8 @@ mod tests {
             serde_json::json!({"max_transition_workers":0}),
             serde_json::json!({"max_gateway_waiters":129}),
             serde_json::json!({"max_wait_seconds":0}),
-            serde_json::json!({"max_response_bytes":4194305}),
+            serde_json::json!({"max_response_bytes":1023}),
+            serde_json::json!({"max_response_bytes":33554433}),
             serde_json::json!({"retention_admission_bytes":33554432}),
             serde_json::json!({"terminal_evidence_bytes":1}),
         ] {

@@ -36,9 +36,12 @@ class HistoryArchiveTests(unittest.TestCase):
 
     def test_completed_call_retires_during_live_reservation_and_replays_from_archive(self):
         with tempfile.TemporaryDirectory(prefix='rack-history-live-reservation-') as root:
-            r = Rack(root)
+            r = Rack(root, configure=lambda config: config.update(
+                limits=dict(max_response_bytes=32*1024*1024)))
             try:
                 d = r.wait(r.acquire('athba', 'local-primary', 'low'))
+                content = 'x' * (5 * 1024 * 1024)
+                r.controls('local-primary', content=content)
                 invocation = r.infer(d, identity='historical-live-call')
                 terminal = r.result(invocation)
                 self.assertEqual(terminal['state'], 'completed')
@@ -64,7 +67,9 @@ class HistoryArchiveTests(unittest.TestCase):
                 released = r.wait(d, 'released')
                 self.assertEqual(released['state'], 'released')
                 self.wait_active_empty(r)
-                self.assertEqual(r.result(invocation)['id'], invocation['id'])
+                archived = r.result(invocation)
+                self.assertEqual(archived['id'], invocation['id'])
+                self.assertEqual(archived['result']['choices'][0]['message']['content'], content)
             finally:
                 r.close()
 

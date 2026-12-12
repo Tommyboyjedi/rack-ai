@@ -19,13 +19,15 @@ TAG = "tiny-uncd"
 
 
 @contextmanager
-def fixture(changes=None):
+def fixture(changes=None, *, limits=None):
     with tempfile.TemporaryDirectory(prefix="rack-input-preflight-", dir="/dev/shm") as directory:
         root = Path(directory)
         artifact = root / "synthetic.gguf"
         artifact.write_bytes(b"synthetic preflight artifact, not a model")
 
         def configure(config):
+            if limits is not None:
+                config["limits"] = limits
             candidate = copy.deepcopy(config["profiles"][0])
             listen = port()
             candidate.update(tag=TAG, model=TAG, backend="llama_cpp", input_token_preflight=True,
@@ -359,7 +361,7 @@ class InputPreflightFailures(unittest.TestCase):
             self.assertEqual(rack.counts("dispatch")[TAG], 0)
 
     def test_oversized_backend_result_is_rejected_with_no_approximate_count(self):
-        with fixture() as rack:
+        with fixture(limits={"max_response_bytes": 32 * 1024 * 1024}) as rack:
             _, member = reserve(rack)
             rack.controls(TAG, template_size=4 * 1024 * 1024)
             status, result = preflight(rack, member, payload())
