@@ -29,7 +29,7 @@ be lower than reported total capacity even while idle. GPU ownership remains
 exclusive for the entire pair. These are finite accounting allowances, not measured allocation or
 performance promises. Small calls should request small explicit output bounds.
 Clients allow for documented queue wait plus inference. The protected response
-limit remains 3145728 bytes; request bodies remain bounded to 1048576 bytes.
+limit defaults to 3145728 bytes and supports 33554432 bytes with the PR #80 receiver. Request bodies remain bounded to 1048576 bytes.
 UTF-8 content, schemas, history and buffered SSE must fit byte bounds too.
 Existing profiles and their approved limits remain unchanged.
 

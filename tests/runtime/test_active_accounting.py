@@ -34,16 +34,17 @@ class ActiveAccountingTests(unittest.TestCase):
             time.sleep(.01)
         self.assertEqual(rack.counts('dispatch')[model], count)
 
-    def test_two_services_keep_three_mib_allowance_without_false_control_charge(self):
+    def test_two_services_keep_32_mib_allowance_without_false_control_charge(self):
         with tempfile.TemporaryDirectory(prefix='rack-active-two-services-') as root:
             def configure(config):
-                config['limits'] = dict(max_dispatch_workers=2, max_response_bytes=3*1024*1024)
+                config['limits'] = dict(max_dispatch_workers=2, max_response_bytes=32*1024*1024)
             rack = Rack(root, configure=configure)
             try:
                 primary = rack.wait(rack.acquire('athba', 'local-primary', 'low'))
                 coder = rack.wait(rack.acquire('athba', 'local-coder', 'low'))
-                rack.controls('local-primary', delay=1.5)
-                rack.controls('local-coder', delay=1.5)
+                content = 'x' * (5 * 1024 * 1024)
+                rack.controls('local-primary', delay=1.5, content=content)
+                rack.controls('local-coder', delay=1.5, content=content)
                 started = time.monotonic()
                 first = rack.infer(primary, identity='primary-running')
                 second = rack.infer(coder, identity='coder-running')
@@ -53,10 +54,14 @@ class ActiveAccountingTests(unittest.TestCase):
                 active = self.managed(rack)
                 self.assertLess((rack.root/'authority'/'managed.json').stat().st_size, 30*1024*1024)
                 self.assertGreater(self.payload_bytes(rack), 0)
-                self.assertTrue(active['data']['invocations'][first['id']]['request_ref'])
-                self.assertTrue(active['data']['invocations'][second['id']]['request_ref'])
-                self.assertEqual(rack.result(first)['state'], 'completed')
-                self.assertEqual(rack.result(second)['state'], 'completed')
+                for invocation in (first, second):
+                    stored = active['data']['invocations'][invocation['id']]
+                    self.assertTrue(stored['request_ref'])
+                    self.assertEqual(stored['response_bytes'], 32*1024*1024)
+                for invocation in (first, second):
+                    result = rack.result(invocation)
+                    self.assertEqual(result['state'], 'completed')
+                    self.assertEqual(result['result']['choices'][0]['message']['content'], content)
             finally:
                 rack.close()
 

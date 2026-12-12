@@ -7,6 +7,7 @@ use std::{
 };
 const TIMEOUT_SECONDS: u64 = 10;
 const CONNECT_SECONDS: u64 = 2;
+const MAX_PREFLIGHT_RESPONSE_BYTES: u64 = 4 * 1024 * 1024;
 
 struct Counter {
     client: Client,
@@ -28,7 +29,11 @@ impl Counter {
                 .map_err(|_| "input_preflight_backend_failure")?,
             endpoint: demand.profile.endpoint.trim_end_matches('/').into(),
             deadline: Instant::now() + duration,
-            max_bytes: service.config.limits.max_response_bytes,
+            max_bytes: service
+                .config
+                .limits
+                .max_response_bytes
+                .min(MAX_PREFLIGHT_RESPONSE_BYTES),
         })
     }
     fn post(&self, input: (&str, &Value)) -> Result<Value, String> {
