@@ -168,3 +168,28 @@ def test_engine_guard_rejects_exit_pid_reuse_and_unready_initial_engine(monkeypa
     engine.alive = lambda: False
     with pytest.raises(ValueError, match="not become ready"):
         EngineGuard(engine, SimpleNamespace(EngineDied=RuntimeError))
+
+
+def test_mini_prime_managed_profile():
+    import hashlib
+
+    root = Path(__file__).resolve().parents[2]
+    profiles = root / "config/runtime/profiles"
+    prime = json.loads((profiles / "prime-brain.json").read_text())
+    mini = json.loads((profiles / "mini-prime.json").read_text())
+    config = root / "runtime_adapters/strata-mini-prime.json"
+    engine = json.loads(config.read_text())
+    assert mini["tag"] == engine["aliases"][0] == "mini-prime"
+    assert mini["resources"] == ["gpu-4060ti", "gpu-2060"]
+    assert mini["device_mib"] == {"gpu-4060ti": 15800, "gpu-2060": 5700}
+    assert mini["args"][0] == prime["args"][0]
+    assert mini["model"] == prime["model"] == engine["model_name"]
+    pins = {item["path"]: item["sha256"] for item in mini["launch"]["file_pins"]}
+    path = mini["args"][mini["args"].index("--config") + 1]
+    assert pins[path] == hashlib.sha256(config.read_bytes()).hexdigest()
+    options = dict(zip(engine["args"][::2], engine["args"][1::2], strict=True))
+    assert options["--layer-split"] == engine["layer_split"] == "30"
+    assert mini["context_tokens"] == int(options["--max-context"]) == 524288
+    assert mini["max_input_tokens"] + mini["context_reserve_tokens"] + 1 == 524288
+    assert mini["max_output_tokens"] == 65536
+    assert mini["endpoint"] == f"http://127.0.0.1:{engine['port']}"
