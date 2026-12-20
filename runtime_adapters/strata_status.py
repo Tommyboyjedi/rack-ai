@@ -25,6 +25,6 @@ class RuntimeStatus:
                 "loaded": vision.alive() if vision is not None else False,
                 "pid": encoder.pid if encoder is not None else None,
                 "directory": str(vision.dir) if vision is not None else None,
-                "protocol": "rackai-count-v1" if getattr(vision, "rackai_count_protocol", False) else None,
+                "protocol": getattr(vision, "rackai_vision_protocol", None),
             },
         }

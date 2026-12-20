@@ -156,3 +156,27 @@ def test_configuration_rejects_elastic_gpu_vision_and_unprepared_artifacts(tmp_p
             VisionConfiguration.validate({**config, "vision": {**config["vision"], **replacement}})
     with pytest.raises(ValueError, match="enable vision"):
         VisionConfiguration.validate({**config, "args": []})
+
+
+def test_own_reader_counts_encoded_tokens_and_keeps_count_protocol_separate(tmp_path):
+    class Vision:
+        def _readline(self, *_):
+            return "READY 2048 own\n"
+
+    runtime = SimpleNamespace(Vision=Vision, vision_env=lambda _, env: env)
+    VisionConfiguration.install(runtime, {"count_protocol": "strata-own-encode-v1"})
+    vision = Vision()
+    vision._readline(1, "ready")
+    vision.alive = lambda: True
+    vision.dir = tmp_path
+    vision.lock = threading.RLock()
+    vision.max_tokens = 1024
+    vision.encode = lambda data: (tmp_path / "cached.sve", 512)
+    counter = ImageTokenCounter(SimpleNamespace(vision=vision), runtime)
+    assert counter.image_tokens(inline()) == 512
+    vision.encode = lambda data: (tmp_path / "cached.sve", 1025)
+    with pytest.raises(ValueError, match="token limit"):
+        counter.image_tokens(inline())
+    vision.dir = tmp_path / "vanished"
+    with pytest.raises(ValueError, match="encoder stopped"):
+        counter.image_tokens(inline())

@@ -1,12 +1,14 @@
-"""Exact native image preprocessing counts, without encoder or model inference."""
+"""Exact native image counts without language model inference."""
 from dataclasses import dataclass
 import tempfile
 import subprocess
 from pathlib import Path
 
 from strata_images import InlineImage
+from strata_vision import ENCODE_PROTOCOL
 
 COUNT_TIMEOUT_SECONDS = 5
+OWN_ENCODER_MAX_PIXELS = 512 * 512
 
 
 @dataclass(frozen=True)
@@ -40,6 +42,8 @@ class ImageTokenCounter:
 
     def image_tokens(self, source):
         vision = self.service.vision
+        if getattr(vision, "rackai_vision_protocol", None) == ENCODE_PROTOCOL:
+            return self.encoded_tokens(vision, source)
         data = vision.normalize(InlineImage.decode(source))
         if not vision.lock.acquire(timeout=COUNT_TIMEOUT_SECONDS):
             raise ValueError("managed vision counter is busy")
@@ -72,4 +76,19 @@ class ImageTokenCounter:
         finally:
             if path is not None:
                 path.unlink(missing_ok=True)
+            vision.lock.release()
+
+
+    def encoded_tokens(self, vision, source):
+        data = InlineImage.decode(source, max_pixels=OWN_ENCODER_MAX_PIXELS)
+        if not vision.lock.acquire(timeout=COUNT_TIMEOUT_SECONDS):
+            raise ValueError("managed vision encoder is busy")
+        try:
+            if not vision.alive() or not vision.dir.is_dir():
+                raise ValueError("managed vision encoder stopped")
+            _, count = vision.encode(data)
+            if not 0 < count <= vision.max_tokens:
+                raise ValueError("image exceeds the encoder token limit")
+            return count
+        finally:
             vision.lock.release()

@@ -18,7 +18,7 @@ pub fn verify(demand: &Demand, status: &Value) -> Result<Option<Process>, String
     if demand.profile.max_images_per_request == 0
         || status["vision"]["enabled"] != true
         || status["vision"]["loaded"] != true
-        || status["vision"]["protocol"] != "rackai-count-v1"
+        || status["vision"]["protocol"] != vision.count_protocol.status()
         || vision.gpu
         || vision.threads != 16
         || vision.max_tokens != 1024

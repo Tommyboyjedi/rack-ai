@@ -22,6 +22,26 @@ pub(crate) struct VisionConfig {
     pub gpu: bool,
     pub threads: u32,
     pub max_tokens: u32,
+    #[serde(default)]
+    pub count_protocol: VisionProtocol,
+}
+
+#[derive(Default, Deserialize)]
+pub(crate) enum VisionProtocol {
+    #[default]
+    #[serde(rename = "rackai-count-v1")]
+    Count,
+    #[serde(rename = "strata-own-encode-v1")]
+    Encode,
+}
+
+impl VisionProtocol {
+    pub fn status(&self) -> &'static str {
+        match self {
+            Self::Count => "rackai-count-v1",
+            Self::Encode => "strata-own-encode-v1",
+        }
+    }
 }
 
 impl EngineConfig {

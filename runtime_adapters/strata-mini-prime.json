@@ -37,7 +37,8 @@
     "--spec",
     "3",
     "--spec-min-p",
-    "0.5"
+    "0.5",
+    "--vision"
   ],
   "tokenizer": "/srv/models/strata/packs/qwen4-35b-a3b-ud-iq4_xs/tokenizer",
   "model_name": "qwen4-35b-a3b-ud-iq4_xs",
@@ -60,5 +61,14 @@
   "qwen4_mtp_mode": "on",
   "qwen4_mtp_spec": 3,
   "effort": "high",
-  "thinking": "on"
+  "thinking": "on",
+  "vision": {
+    "exe": "/home/tomp/.local/share/strata/components/shapes/q4_lite/engine/0.1.76-linux-x86_64-cuda-cuda13/strata-vision",
+    "mmproj": "/srv/models/strata/models/qwen4-35b-a3b/mmproj-BF16.gguf",
+    "model": "/srv/models/strata/models/qwen4-35b-a3b/trunk40-UD-IQ4_XS.gguf",
+    "gpu": false,
+    "threads": 16,
+    "max_tokens": 1024,
+    "count_protocol": "strata-own-encode-v1"
+  }
 }

@@ -13,7 +13,7 @@ MIME_FORMATS = {"png": "PNG", "jpeg": "JPEG", "webp": "WEBP", "gif": "GIF", "bmp
 
 class InlineImage:
     @staticmethod
-    def decode(source):
+    def decode(source, *, max_pixels=MAX_IMAGE_PIXELS):
         if not isinstance(source, str):
             raise ValueError("image_url.url must be an inline image data URL")
         match = re.fullmatch(r"data:image/(png|jpeg|webp|gif|bmp);base64,([A-Za-z0-9+/=]+)", source)
@@ -32,7 +32,7 @@ class InlineImage:
                 with Image.open(io.BytesIO(data), formats=[MIME_FORMATS[match[1]]]) as image:
                     if image.format != MIME_FORMATS[match[1]]:
                         raise ValueError("image MIME type does not match its bytes")
-                    if image.width <= 0 or image.height <= 0 or image.width * image.height > MAX_IMAGE_PIXELS:
+                    if image.width <= 0 or image.height <= 0 or image.width * image.height > max_pixels:
                         raise ValueError("image dimensions exceed the pixel limit")
                     image.load()
         except (OSError, ValueError, Image.DecompressionBombWarning, Image.DecompressionBombError):

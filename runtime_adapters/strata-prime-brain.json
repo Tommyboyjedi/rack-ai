@@ -20,12 +20,13 @@
     "--conversation-cache-min-tokens", "0",
     "--mtp", "/srv/models/strata/models/qwen4-35b-a3b/mtp-rt",
     "--spec", "3",
-    "--spec-min-p", "0.5"
+    "--spec-min-p", "0.5",
+    "--vision"
   ],
   "tokenizer": "/srv/models/strata/packs/qwen4-35b-a3b-ud-iq4_xs/tokenizer",
   "model_name": "qwen4-35b-a3b-ud-iq4_xs",
   "aliases": ["prime-brain"],
-  "log": "/srv/rack-ai/deployments/idle-runtime/adapters/prime-brain/engine.log",
+  "log": "/srv/rack-ai/deployments/idle-runtime/adapters/prime-vision/engine.log",
   "env": {},
   "lib_dirs": [],
   "gpu": [],
@@ -41,5 +42,14 @@
   "qwen4_mtp_mode": "on",
   "qwen4_mtp_spec": 3,
   "effort": "high",
-  "thinking": "on"
+  "thinking": "on",
+  "vision": {
+    "exe": "/home/tomp/.local/share/strata/components/shapes/q4_lite/engine/0.1.76-linux-x86_64-cuda-cuda13/strata-vision",
+    "mmproj": "/srv/models/strata/models/qwen4-35b-a3b/mmproj-BF16.gguf",
+    "model": "/srv/models/strata/models/qwen4-35b-a3b/trunk40-UD-IQ4_XS.gguf",
+    "gpu": false,
+    "threads": 16,
+    "max_tokens": 1024,
+    "count_protocol": "strata-own-encode-v1"
+  }
 }

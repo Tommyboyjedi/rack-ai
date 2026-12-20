@@ -51,3 +51,42 @@ Then use the normal Bridge switch operation to verify discovery, acquisition,
 a bounded Chat Completions response and release. Keep the prior selection,
 unit configuration and runtime release available for rollback before making
 Prime-Brain the default.
+
+## Images and sampled video
+
+The Prime vision profiles for both prime-brain and mini-prime enable the
+installed Qwen4 projector and bundled Strata CPU image encoder. They accept
+up to two PNG, JPEG, WebP, GIF or BMP images in user-message image_url content
+parts. Use inline base64 data URLs. Each image can contain up to 256 KiB of
+decoded data and 262,144 pixels. The pixel limit keeps CPU encoding within
+the existing preflight timeout. The scoped gateway still enforces the
+request and combined context limits. The CPU encoder returns the number of
+tokens in its actual embeddings and caches those embeddings for generation.
+
+For video, run the frame sampler on the client with FFmpeg and FFprobe on its
+PATH. It sends a visual sample at one quarter and three quarters of the clip
+in chronological order. Audio and the portion of the video between the frames
+are outside this interface.
+
+```bash
+python3 tools/media/video_chat.py clip.mp4 "Describe what changes between the frames." >request.json
+curl --fail-with-body --header 'Content-Type: application/json' \
+  --header "Idempotency-Key: $REQUEST_ID" --data-binary @request.json "$CHAT_COMPLETIONS_URL"
+```
+
+Set CHAT_COMPLETIONS_URL to the scoped URL in the Ready Shared Bridge
+reservation for the intended service. Use a fresh REQUEST_ID for each new
+request. The sampler uses only local files and produces the same inline JPEG
+parts accepted by the image interface.
+
+Install the vision adapter and both Strata configs in the separate
+adapters/prime-vision directory referenced by the profiles. Reuse the pinned
+regex package from the existing Prime adapter and the Pillow environment used
+by Dual-Brain. Keep the previous adapter and runtime release for rollback.
+The profile changes require the RackAI runtime that recognizes the recorded
+encoder protocol. Validate the runtime configuration and qualify the updated
+profiles through managed reservations before advertising vision. For each
+profile, verify a text completion, two distinguishable images, agreement
+between preflight and reported prompt usage, a response from two sampled video
+frames, and the release of the encoder and GPUs. Review memory high-water
+marks with the CPU encoder loaded.
