@@ -339,7 +339,7 @@
       {"path": "/srv/models/strata/packs/qwen4-35b-a3b-ud-iq4_xs/tokenizer/token_type.json", "sha256": "4b6efcb1612066847b5ad7522d44908d311484f022bd521f470daa621c29db36"},
       {"path": "/srv/models/strata/packs/qwen4-35b-a3b-ud-iq4_xs/tokenizer/tokenizer.json", "sha256": "c931255288f4b36a41a5dab6e5d764c139fd9b69e29711c6cef1839369b986d2"},
       {"path": "/srv/models/strata/packs/qwen4-35b-a3b-ud-iq4_xs/tokenizer/vocab.json", "sha256": "4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4"},
-      {"path": "/srv/rack-ai/deployments/idle-runtime/adapters/prime-vision/strata-mini-prime.json", "sha256": "646779944470ab5c2fd8abf99b0fe7d71f425f2ae53d67b77ab894f6c1ec970c"},
+      {"path": "/srv/rack-ai/deployments/idle-runtime/adapters/prime-vision/strata-mini-prime.json", "sha256": "0f729e58b65a8cf73d68e9aab25cd4475fcf7fc6abe06361162df62a4e41f234"},
       {"path": "/srv/rack-ai/deployments/idle-runtime/adapters/prime-vision/strata_count.py", "sha256": "ae8f637bf21b726fb6268021b22f6b7f24eab2c7409298c5ce724a9f724c797d"},
       {"path": "/srv/rack-ai/deployments/idle-runtime/adapters/prime-vision/strata_engine.py", "sha256": "7a7fdc45b6c339c521239b65c2378603219bb0e824727df385d7b6479b3d3839"},
       {"path": "/srv/rack-ai/deployments/idle-runtime/adapters/prime-vision/strata_guard.py", "sha256": "df1fc9da7a711f68007dee295daa03aa63e6e55436defe6cf0123218d6db64d5"},

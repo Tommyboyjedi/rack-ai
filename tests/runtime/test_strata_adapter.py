@@ -187,8 +187,11 @@ def test_mini_prime_managed_profile():
     pins = {item["path"]: item["sha256"] for item in mini["launch"]["file_pins"]}
     path = mini["args"][mini["args"].index("--config") + 1]
     assert pins[path] == hashlib.sha256(config.read_bytes()).hexdigest()
-    assert engine["args"][-1] == "--vision"
-    arguments = engine["args"][:-1]
+    for tag in ("mini-prime", "prime-brain"):
+        arguments = json.loads((config.parent / f"strata-{tag}.json").read_text())["args"]
+        assert arguments.count("--vision") == 1
+        assert arguments.index("--vision") + 1 == arguments.index("--mtp")
+    arguments = [arg for arg in engine["args"] if arg != "--vision"]
     options = dict(zip(arguments[::2], arguments[1::2], strict=True))
     assert options["--layer-split"] == engine["layer_split"] == "30"
     assert mini["context_tokens"] == int(options["--max-context"]) == 524288
