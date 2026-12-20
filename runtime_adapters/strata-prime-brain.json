@@ -18,10 +18,10 @@
     "--prefill", "4096",
     "--conversation-cache-mib", "13056",
     "--conversation-cache-min-tokens", "0",
+    "--vision",
     "--mtp", "/srv/models/strata/models/qwen4-35b-a3b/mtp-rt",
     "--spec", "3",
-    "--spec-min-p", "0.5",
-    "--vision"
+    "--spec-min-p", "0.5"
   ],
   "tokenizer": "/srv/models/strata/packs/qwen4-35b-a3b-ud-iq4_xs/tokenizer",
   "model_name": "qwen4-35b-a3b-ud-iq4_xs",
