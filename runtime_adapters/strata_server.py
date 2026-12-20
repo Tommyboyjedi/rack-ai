@@ -46,7 +46,7 @@ def configure(arguments):
     if runtime.CTX_SLACK != 8 or structured.jsonschema_modules() is None:
         raise ValueError("qualified context accounting and JSON Schema validation are required")
     if config.get("vision"):
-        VisionConfiguration.install(runtime)
+        VisionConfiguration.install(runtime, config["vision"])
     runtime.body_limit = lambda: body_mib * MIB
     AdapterSurface(runtime, config_path).install()
     sys.argv = [sys.argv[0], "--config", str(config_path), *remaining]

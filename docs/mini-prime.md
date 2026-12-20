@@ -29,3 +29,7 @@ To roll back, drain and cancel Mini-Prime through the owning controller.
 When idle, restore the validated prior config (or remove only this profile
 if other edits intervened), restart the runtime and verify bridge discovery.
 Retain evidence and the current authority history.
+
+See [Images and sampled video](prime-brain.md#images-and-sampled-video) for the
+vision profile, request limits and qualification procedure shared by both
+Prime services.
